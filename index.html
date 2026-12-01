@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E0E0F">
+<title>Pick’em для мажоров CS2</title>
+<meta name="description" content="Pick’em в Telegram: прогнозы на мажоры CS2, счёт после каждого матча, общий рейтинг всех игроков, пики друзей в беседе, архив прошлых мажоров и синхронизация с Pick’em в игре.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Pick’em для мажоров CS2">
+<meta property="og:description" content="Pick’em в Telegram: прогнозы на мажоры CS2, счёт после каждого матча, общий рейтинг всех игроков, пики друзей в беседе, архив прошлых мажоров и синхронизация с Pick’em в игре.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230E0E0F'/%3E%3Cg fill='none' stroke='%23F5A34B' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='1.4' fill='%23F5A34B'/%3E%3C/svg%3E">
+<style>
+/* VOICE occasion: a product site for a fan Pick'em bot, confident and exact
+   IDEA the Swiss stage board itself: records 0–0 to 3–0 and 0–3, picks land in its exit boxes
+   PICTURE «Графит» Mini App 1.4 screens rising from the hero edge; the Swiss board in «Как играть»
+   COLOUR graphite #0E0E0F ground, panels #1C1C1E, amber #F5A34B leads, green and red only for verdicts
+   TYPE system sans as in the Mini App brief, 800 weight headings
+   LAYOUT laptop: title left, three figures right, four phones in a row below; phone: title, buttons, swipe row */
+:root{color-scheme:dark;--bg:#0E0E0F;--bg2:#141416;--card:#1C1C1E;--line:#2A2A2D;--ink:#F3F3F3;--ink2:#C8C8C8;--mute:#A5A5A5;--amber:#F5A34B;--amber2:#FFBA6A;--onamber:#17120D;--green:#58D965;--red:#FF6464;--padl:max(5vw,16px,env(safe-area-inset-left,0px));--padr:max(5vw,16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (min-width:1000px){html{scroll-padding-top:84px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:8px}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(38px,5.2vw,62px);line-height:1.04;font-weight:800}
+h2{font-size:clamp(28px,3.3vw,42px);line-height:1.08;font-weight:800}
+h3{font-size:20px;line-height:1.25;font-weight:750;letter-spacing:-.01em}
+p{margin:0}
+.w-in{max-width:1240px;margin:0 auto}
+.w-band{padding-block:clamp(52px,7vw,96px);padding-left:var(--padl);padding-right:var(--padr);border-top:1px solid var(--line);background:var(--bg)}
+.w-band.w-alt{background:var(--bg2)}
+.w-sub{color:var(--ink2);font-size:18px;line-height:1.5;margin-top:14px;max-width:62ch}
+.w-nw{white-space:nowrap}
+.w-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;background:var(--amber);color:var(--onamber);font-weight:750;font-size:16px;text-decoration:none;border:1px solid transparent;white-space:nowrap}
+.w-btn:hover{background:var(--amber2)}
+.w-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.w-btn-g{background:transparent;border-color:#3A3A3E;color:var(--ink)}
+.w-btn-g:hover{background:var(--card)}
+.w-new{display:inline-block;font-size:12px;font-weight:800;color:var(--onamber);background:var(--amber);padding:3px 9px;border-radius:999px;vertical-align:4px;letter-spacing:0}
+h2 .w-new{font-size:14px;vertical-align:8px;margin-left:6px}
+
+.w-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-left:var(--padl);padding-right:var(--padr)}
+.w-topin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;column-gap:20px;min-height:68px}
+.w-logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none;min-height:44px}
+.w-logo svg{width:30px;height:30px;fill:none;stroke:var(--amber);stroke-width:2}
+.w-menu{display:flex;gap:2px;margin-left:auto}
+.w-menu a{flex:none;text-decoration:none;color:var(--ink2);font-weight:600;font-size:15px;padding:0 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.w-menu a:hover{color:var(--ink);background:var(--card)}
+.w-top .w-btn{min-height:44px;padding:0 16px;font-size:15px}
+@media (max-width:999px){.w-top{position:relative;top:auto}.w-top .w-btn{margin-left:auto}.w-menu{order:3;width:100%;margin:0 0 6px;overflow-x:auto;scrollbar-width:none}.w-menu::-webkit-scrollbar{display:none}.w-menu a:first-child{padding-left:0}}
+
+.w-hero{padding-top:clamp(40px,6vw,76px);padding-left:var(--padl);padding-right:var(--padr);background:var(--bg)}
+.w-herogrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px 72px;align-items:start;margin-top:24px}
+.w-lede{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--ink2);max-width:58ch}
+.w-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.w-note{margin-top:14px;font-size:14px;color:var(--mute)}
+.w-facts{margin:0}
+.w-facts div{display:grid;grid-template-columns:clamp(84px,8.4vw,112px) minmax(0,1fr);gap:18px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line)}
+.w-facts div:last-child{border-bottom:1px solid var(--line)}
+.w-facts dt{font-size:clamp(34px,3.6vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
+.w-facts dt small{font-size:.48em;color:var(--mute);font-weight:700;letter-spacing:0}
+.w-facts dd{margin:0;color:var(--ink2);font-size:15px;line-height:1.4}
+.w-hero .w-row{margin-top:clamp(36px,5vw,60px);height:clamp(340px,36vw,480px);overflow-y:hidden}
+@media (max-width:860px){.w-herogrid{grid-template-columns:minmax(0,1fr)}.w-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.w-facts div,.w-facts div:last-child{grid-template-columns:minmax(0,1fr);gap:6px;border-bottom:0;padding:14px 0 0}.w-facts dd{font-size:14px}}
+
+.w-row{--k:.7;display:flex;gap:24px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#3A3A3E transparent}
+.w-row>:first-child{margin-left:auto}
+.w-row>:last-child{margin-right:auto}
+.w-shot{flex:none;margin:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.w-shot figcaption{font-size:14px;color:var(--mute);font-weight:600;text-align:center}
+.w-hero .w-shot figcaption{text-align:left}
+.w-dev{position:relative;width:calc(360px * var(--k));height:calc(760px * var(--k))}
+.w-dev>.ph{position:absolute;left:0;top:0;transform:scale(var(--k));transform-origin:0 0;box-shadow:0 0 0 1px #2E2E32}
+.w-dev .scr{overflow:hidden}
+
+.w-ixg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 32px;margin-top:40px}
+.w-ix{border-top:1px solid var(--line);padding-top:16px}
+.w-ix h3{display:flex;align-items:center;gap:12px;min-height:44px}
+.w-ix h3 a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.w-ix h3 a:hover{color:var(--amber)}
+.w-ic{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--amber);flex:none}
+.w-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.w-ix ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.45;color:var(--ink2)}
+.w-ix.w-soon h3,.w-ix.w-soon li{color:var(--mute)}
+.w-ix.w-soon .w-ic{color:var(--mute)}
+@media (max-width:1060px){.w-ixg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.w-ixg{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+.w-rules{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:36px 56px;margin-top:40px;align-items:start}
+.w-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#3A3A3E transparent}
+.w-swiss{min-width:600px}
+.w-swh{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:13px;color:var(--mute);font-weight:650;text-align:center;margin-bottom:4px}
+.w-swb{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(7,62px)}
+.w-swb>svg{position:absolute;inset:0;width:100%;height:100%}
+.w-swb path{stroke:#3C3C40;stroke-width:1.5;fill:none}
+.w-sb{position:relative;margin:5px 7%;border-radius:10px;background:var(--card);border:1px solid #333337;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.w-sb b{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.w-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:82px}
+.w-dots i{width:7px;height:7px;border-radius:50%;background:#7A7A7F}
+.w-k30{background:var(--amber);border-color:var(--amber);color:var(--onamber)}
+.w-k30 .w-dots i{background:var(--onamber)}
+.w-kadv{background:color-mix(in srgb,var(--amber) 15%,var(--card));border-color:var(--amber);color:var(--amber)}
+.w-kadv .w-dots i{background:var(--amber)}
+.w-k03{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:var(--red);color:var(--red)}
+.w-k03 .w-dots i{background:var(--red)}
+.w-kout{background:transparent;border-style:dashed;border-color:#45454A;color:var(--mute)}
+.w-kout .w-dots i{background:#505055}
+.w-swcap{font-size:14px;color:var(--mute);margin-top:12px}
+.w-leg{display:grid;gap:20px}
+.w-leg>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.w-leg i{height:30px;border-radius:8px;display:block;border:1px solid}
+.w-leg b{display:block;font-size:17px;line-height:1.3}
+.w-leg p{color:var(--ink2);font-size:15px;margin-top:3px}
+.w-leg .w-legnote{display:block;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.w-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:56px}
+.w-trio>div{border-top:2px solid var(--line);padding-top:18px}
+.w-trio p{color:var(--ink2);font-size:15px;margin-top:8px}
+.w-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--amber);font-variant-numeric:tabular-nums;margin-bottom:10px}
+.w-big span{font-size:15px;letter-spacing:0;font-weight:650;color:var(--mute)}
+@media (max-width:960px){.w-rules,.w-trio{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.w-swiss{min-width:0}.w-swh{font-size:11px;margin-bottom:2px}.w-swb{grid-template-rows:repeat(7,50px)}.w-sb{margin:4px 7%;border-radius:8px;gap:3px}.w-sb b{font-size:12px}.w-dots{gap:2px;max-width:42px}.w-dots i{width:5px;height:5px}}
+
+.w-feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 56px;align-items:center}
+.w-feat.w-rev>.w-ftxt{order:2}
+.w-feat.w-rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.w-feat.w-one{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.w-feat.w-rev.w-one{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.w-list{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px}
+.w-list li{padding-left:24px;position:relative;color:var(--ink2);line-height:1.5}
+.w-list li::before{content:"";position:absolute;left:0;top:.7em;width:12px;height:2px;border-radius:2px;background:var(--amber)}
+.w-list b{color:var(--ink);font-weight:700}
+.w-marks{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.w-mark{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:650;font-size:15px}
+.w-mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.w-mark.w-ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.w-mark.w-bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.w-mark.w-wait{color:var(--ink2)}
+.w-cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.w-cards span{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.w-mono{font:600 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--amber)}
+@media (max-width:900px){.w-feat,.w-feat.w-rev,.w-feat.w-one,.w-feat.w-rev.w-one{grid-template-columns:minmax(0,1fr)}.w-feat.w-rev>.w-ftxt{order:0}}
+
+.w-faqg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px 64px;margin-top:40px;align-items:start}
+.w-qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 40px}
+.w-qa h3{font-size:18px;margin-bottom:8px}
+.w-qa p{color:var(--ink2);font-size:15px}
+.w-cmds{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.w-cmds h3{font-size:18px}
+.w-cmds h4{margin:20px 0 8px;font-size:14px;color:var(--mute);font-weight:650;letter-spacing:0}
+.w-cmds dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;font-size:15px;line-height:1.4}
+.w-cmds dt{font:600 14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--amber)}
+.w-cmds dd{margin:0;color:var(--ink2)}
+@media (max-width:1000px){.w-faqg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.w-qa{grid-template-columns:minmax(0,1fr);gap:24px}}
+
+.w-go{background:var(--amber);color:var(--onamber);padding-block:clamp(52px,7vw,88px);padding-left:var(--padl);padding-right:var(--padr)}
+.w-gog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px 64px;align-items:center}
+.w-go h2{max-width:20ch}
+.w-go p{font-size:18px;margin-top:14px;max-width:52ch}
+.w-go .w-btn{background:var(--onamber);color:#FFE2BF}
+.w-go .w-btn:hover{background:#2A2117}
+.w-go .w-btn-g{background:transparent;border-color:color-mix(in srgb,var(--onamber) 45%,transparent);color:var(--onamber)}
+.w-go .w-btn-g:hover{background:color-mix(in srgb,var(--onamber) 10%,transparent)}
+.w-go a:focus-visible{outline-color:var(--onamber)}
+.w-qrw{display:grid;justify-items:center;gap:10px;font-size:14px;font-weight:650;text-align:center}
+.w-qr{width:184px;height:184px;border-radius:16px;display:block}
+@media (max-width:760px){.w-gog{grid-template-columns:minmax(0,1fr)}.w-qrw,.w-desk{display:none}}
+
+.w-foot{padding-block:44px 52px;padding-left:var(--padl);padding-right:var(--padr);background:var(--bg);color:var(--mute);font-size:14px;line-height:1.5}
+.w-footg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.5fr);gap:28px 48px}
+.w-foot .w-logo{font-size:19px;color:var(--ink)}
+.w-foot nav{display:grid;gap:2px}
+.w-foot nav a{color:var(--ink2);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.w-foot nav a:hover{color:var(--amber)}
+.w-foot p+p{margin-top:10px}
+@media (max-width:800px){.w-footg{grid-template-columns:minmax(0,1fr)}}
+
+.w-dev{cursor:pointer}
+.w-dev:hover>.ph{box-shadow:0 0 0 1px var(--amber)}
+.w-replay{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;padding:0 14px 0 12px;border-radius:10px;border:1px solid #3A3A3E;background:transparent;color:var(--ink2);font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}
+.w-replay[hidden]{display:none}
+.w-replay:hover{background:var(--card);color:var(--ink)}
+.w-replay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.w-replay:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.w-sb.w-k30,.w-sb.w-kadv{--ring:rgba(245,163,75,.75)}
+.w-sb.w-k03{--ring:rgba(255,100,100,.75)}
+@keyframes w-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes w-rise{from{opacity:0;transform:translateY(110px)}to{opacity:1;transform:none}}
+@keyframes w-pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes w-fade{from{opacity:0}to{opacity:1}}
+@keyframes w-ring{from{box-shadow:0 0 0 0 var(--ring)}to{box-shadow:0 0 0 16px transparent}}
+@media (prefers-reduced-motion:no-preference){
+.w-hero h1,.w-hero .w-lede,.w-hero .w-cta,.w-hero .w-note,.w-facts>div{animation:w-up .8s cubic-bezier(.2,.7,.2,1) both}
+.w-hero .w-lede{animation-delay:.08s}
+.w-hero .w-cta{animation-delay:.16s}
+.w-hero .w-note{animation-delay:.22s}
+.w-facts>div:nth-child(1){animation-delay:.18s}
+.w-facts>div:nth-child(2){animation-delay:.28s}
+.w-facts>div:nth-child(3){animation-delay:.38s}
+.w-hero .w-shot{animation:w-rise 1.1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.35s + var(--i,0) * .12s)}
+.w-js .w-rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.w-js .w-rv.w-on{opacity:1;transform:none}
+.w-js .w-swiss .w-sb,.w-js .w-swiss .w-ln{opacity:0}
+.w-swiss.w-play .w-sb{animation:w-pop .5s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--c) * .45s)}
+.w-swiss.w-play .w-ln{animation:w-fade .4s ease both;animation-delay:calc(var(--c) * .45s + .3s)}
+.w-swiss.w-play .w-sb.w-k30,.w-swiss.w-play .w-sb.w-kadv,.w-swiss.w-play .w-sb.w-k03{animation:w-pop .5s cubic-bezier(.3,1.4,.5,1) both,w-ring 1.2s ease-out both;animation-delay:calc(var(--c) * .45s),calc(var(--c) * .45s + .45s)}
+.w-btn{transition:transform .18s ease,background-color .18s ease}
+.w-btn:hover{transform:translateY(-2px)}
+.w-btn:active{transform:none}
+.w-dev>.ph{transition:box-shadow .2s ease}
+.w-ix .w-ic{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.w-ix:hover .w-ic{transform:translateY(-3px) rotate(-4deg)}
+}
+/* ============ phone mock-ups ============ */
+.ph{--r:12px;width:360px;height:760px;border-radius:30px;overflow:hidden;position:relative;background:var(--app);color:var(--tx);border:8px solid #050505;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.ph *{box-sizing:border-box}
+.ph button{font-family:inherit;color:inherit;cursor:default}
+.scr{position:absolute;inset:0;overflow-y:auto;padding-bottom:150px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.va{--app:#141414;--panel:#1E1E1E;--raised:#272727;--ctl:#303030;--bd:#3a3a3a;--tx:#F3F3F3;--tx2:#C8C8C8;--mut:#A5A5A5;--acc:#F5A34B;--onacc:#17120D;--ok:#58D965;--bad:#FF6464;--warn:#F5C26A;--c30:#F5A34B;--adv:#F5A34B;--c03:#F5A34B;--navbg:#191919}
+.ph svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hdr{display:flex;align-items:flex-start;gap:8px;padding:14px 16px 6px}
+.hdr .t{flex:1}
+.ev{font-size:12px;color:var(--mut);font-weight:600}
+.brand{font-size:22px;font-weight:750;letter-spacing:-.01em;line-height:1.15}
+.fresh{font-size:12px;color:var(--mut);padding:0 16px 10px;display:flex;align-items:center;gap:6px}
+.dotg{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
+.dotg.warn{background:var(--warn)}
+.ib{width:44px;height:44px;border-radius:10px;border:1px solid var(--bd);background:var(--ctl);display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px}
+.groupline{padding:0 16px 10px;font-size:13px;color:var(--tx2);display:flex;gap:6px;align-items:center}
+.groupline svg{width:16px;height:16px}
+.stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 16px 12px;padding:3px;background:var(--panel);border:1px solid var(--bd);border-radius:11px}
+.stabs button{height:44px;border:0;border-radius:8px;background:transparent;font-weight:650;font-size:12.5px;white-space:nowrap;padding:0 2px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--tx2)}
+.stabs button.on{background:var(--acc);color:var(--onacc)}
+.stabs i{width:6px;height:6px;border-radius:50%;background:var(--mut);display:inline-block}
+.stabs i.ok{background:var(--ok)}
+.stabs.in{margin:10px 0 4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.pill{font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--tx2);display:inline-flex;align-items:center;gap:6px;background:var(--panel);white-space:nowrap}
+.pill.acc{border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin:0 16px 12px}
+.ph h5{margin:0;font-size:16px;font-weight:700}
+.ph h6{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--mut)}
+.ph p{margin:0}
+.ph .m{color:var(--mut);font-size:13px}
+.ptitle{font-size:26px;font-weight:750;letter-spacing:-.01em;padding:6px 16px 4px;line-height:1.15}
+.hrow{display:flex;align-items:center;gap:8px;padding-right:16px}
+.hrow .ptitle{flex:1}
+.psub{padding:0 16px 12px;color:var(--mut);font-size:13px}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar{height:6px;border-radius:99px;background:var(--ctl);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.badge{font-size:12px;font-weight:650;padding:3px 8px;border-radius:999px;background:var(--ctl);color:var(--tx2);white-space:nowrap}
+.badge.acc{background:color-mix(in srgb,var(--acc) 18%,var(--panel));color:var(--acc)}
+.badge.k-c30,.badge.k-adv,.badge.k-c03{background:color-mix(in srgb,var(--lc) 16%,var(--panel));color:var(--lc)}
+.k-c30{--lc:var(--c30)}.k-adv{--lc:var(--adv)}.k-c03{--lc:var(--c03)}
+.grp{display:grid;gap:8px;margin-top:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.btn{min-height:48px;border-radius:10px;border:1px solid transparent;font-weight:650;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;background:var(--acc);color:var(--onacc);text-align:center;line-height:1.2}
+.btn.s{background:var(--ctl);border-color:var(--bd);color:var(--tx)}
+.btn.d{background:transparent;border-color:color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad)}
+.btn.sel{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.btn.dis{background:var(--ctl);color:var(--mut);border-color:var(--bd)}
+.btn svg{width:18px;height:18px}
+.lg{display:inline-grid;place-items:center;border-radius:50%;font-weight:750;flex:none;letter-spacing:-.02em;color:#fff}
+.va .lg{background:#2a2a2a!important;border:1px solid #4a4a4a;color:#F5C185}
+.lg.q{background:var(--ctl)!important;color:var(--mut)!important;border:1px dashed var(--bd)}
+.cat{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--bd)}
+.cat b{font-size:13px;display:flex;justify-content:space-between}
+.cat b small{color:var(--mut);font-weight:500;font-size:12px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.slot{min-height:38px;border-radius:9px;border:1px solid var(--bd);background:var(--raised);display:flex;align-items:center;gap:6px;padding:0 8px;font-size:13px;font-weight:600}
+.slot.e{border-style:dashed;background:transparent;color:var(--mut);justify-content:center;font-weight:500}
+.slot span:not(.lg):not(.x){flex:1;overflow-wrap:anywhere;line-height:1.15}
+.slot .x{color:var(--mut);font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 16px 8px}
+.seg.in{margin:10px 0 4px}
+.seg button{min-height:52px;border-radius:10px;border:1px solid var(--bd);background:var(--panel);font-weight:650;font-size:14px;line-height:1.15;padding:0 4px}
+.seg button small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.seg button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel));color:var(--acc)}
+.seg button.on small{color:var(--acc)}
+.hint{padding:2px 16px 10px;font-size:13px;color:var(--mut)}
+.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px}
+.tg.in{padding:0}
+.tile{border-radius:var(--r);border:1px solid var(--bd);background:var(--panel);padding:10px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:100px}
+.tile .n{font-size:13px;font-weight:650;line-height:1.15;overflow-wrap:anywhere}
+.tile .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--acc);color:var(--onacc)}
+.tile.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+.tile.dim{opacity:.55}
+.tile.tbd .n{color:var(--mut);font-weight:500}
+.panel .tile{background:var(--raised)}
+.dock{position:absolute;left:0;right:0;bottom:64px;padding:10px 16px;background:linear-gradient(to top,var(--app) 70%,transparent);z-index:2}
+.dock .btn{width:100%}
+.nav{position:absolute;left:0;right:0;bottom:0;height:64px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--navbg);border-top:1px solid var(--bd);z-index:3}
+.nav span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut)}
+.nav span.on{color:var(--acc)}
+.back{display:flex;align-items:center;gap:4px;padding:10px 12px 0;color:var(--acc);font-size:15px;font-weight:600;min-height:44px}
+.li{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;border-top:1px solid var(--bd)}
+.li:first-child,h6+.li{border-top:0}
+.li .t{flex:1;font-weight:600;font-size:15px;line-height:1.25}
+.li .t small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.li .v{color:var(--mut);font-size:14px;display:flex;align-items:center;gap:6px}
+.li .v svg{width:16px;height:16px}
+.li .rk{width:18px;text-align:center;color:var(--mut);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.li .rec{color:var(--tx);font-variant-numeric:tabular-nums;font-weight:700}
+.mk{width:16px!important;height:16px!important}
+.mk.ok{color:var(--ok)}.mk.bad{color:var(--bad)}.mk.p{color:var(--mut)}
+.mc{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px;margin:0 16px 8px}
+.mc .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:6px}
+.mc .mid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.mc .tm{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14px;line-height:1.15}
+.mc .tm.r{justify-content:flex-end;text-align:right}
+.mc .sc{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.mc .sc.t{font-size:15px;color:var(--tx2)}
+.mc .w{color:var(--ok)}
+.mc .lose{color:var(--mut)}
+.mc .lnk{font-size:12px;color:var(--acc);margin-top:6px;font-weight:600}
+.live{font-size:11px;font-weight:800;color:#fff;background:#E5484D;padding:2px 6px;border-radius:5px}
+.dh{font-size:13px;font-weight:650;color:var(--mut);padding:8px 16px 6px}
+.emp{margin:0 16px 8px!important;padding:14px;border-radius:var(--r);border:1px dashed var(--bd);color:var(--mut);font-size:14px;text-align:center}
+.rt .rr{display:grid;grid-template-columns:24px 32px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:52px;border-top:1px solid var(--bd)}
+.rt .rr:first-child,.rt h6+.rr{border-top:0}
+.rr .pl{font-weight:750;color:var(--mut);font-variant-numeric:tabular-nums;text-align:center}
+.rr .nm{font-weight:600;line-height:1.2}
+.rr .nm small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.rr .pt{text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.rr .pt small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.rr.me{background:color-mix(in srgb,var(--acc) 10%,transparent);margin:0 -14px;padding:0 14px;border-radius:8px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--ctl);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--tx2);flex:none}
+.me-t{font-size:11px;font-weight:700;color:var(--acc);margin-left:4px}
+.fld{display:block;font-size:13px;font-weight:600;color:var(--tx2);margin:12px 0 0}
+.inp{margin-top:6px;min-height:48px;border-radius:10px;border:1px solid var(--bd);background:var(--raised);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:15px;color:var(--tx);font-weight:500}
+.inp.phd{color:var(--mut)}
+.inp svg{width:18px;height:18px;color:var(--mut)}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-top:10px;font-weight:600}
+.sw2{width:48px;height:28px;border-radius:99px;background:var(--acc);position:relative;flex:none}
+.sw2::after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.sw2.off{background:var(--ctl)}
+.sw2.off::after{right:auto;left:3px}
+.ok-h{display:flex;align-items:center;gap:8px;color:var(--ok);font-weight:700;font-size:16px}
+.chat{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;border-radius:10px;background:var(--raised);border:1px solid var(--bd)}
+.adm{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.adm b{flex:1;font-size:15px}
+.chip-a{font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px;background:var(--acc);color:var(--onacc)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid var(--bd)}
+.kv:first-child,h6+.kv{border-top:0}
+.kv span{color:var(--mut)}
+.kv b{text-align:right;font-weight:600}
+.stc{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin:0 16px 10px}
+.stc.on{border-color:color-mix(in srgb,var(--acc) 60%,var(--bd))}
+.stc .h{display:flex;align-items:center;gap:8px;min-height:28px}
+.stc .h b{flex:1}
+.stc .h svg{width:18px;height:18px;color:var(--mut)}
+.prof{display:flex;align-items:center;gap:12px}
+.prof .av{width:52px;height:52px;font-size:18px;background:color-mix(in srgb,var(--acc) 22%,var(--panel));color:var(--acc)}
+.ver{text-align:center;font-size:12px;color:var(--mut);padding:4px 16px}
+.banner{margin:0 16px 12px;border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--warn) 11%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--bd))}
+.banner svg{color:var(--warn);width:20px;height:20px;margin-top:1px}
+.banner b{display:block;font-size:15px}
+.banner p{font-size:13px!important;color:var(--tx2);margin-top:2px!important}
+.banner.info{background:color-mix(in srgb,var(--acc) 10%,var(--panel));border-color:color-mix(in srgb,var(--acc) 45%,var(--bd))}
+.banner.info svg{color:var(--acc)}
+.banner.bad{background:color-mix(in srgb,var(--bad) 9%,var(--panel));border-color:color-mix(in srgb,var(--bad) 45%,var(--bd))}
+.banner.bad svg{color:var(--bad)}
+.banner.okb{background:color-mix(in srgb,var(--ok) 9%,var(--panel));border-color:color-mix(in srgb,var(--ok) 40%,var(--bd))}
+.banner.okb svg{color:var(--ok)}
+.fc{padding:8px 0;border-top:1px solid var(--bd)}
+.fc:first-child,h6+.fc,.row2+.fc,.m+.fc{border-top:0}
+.fcl{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:6px}
+.fct{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:999px;background:var(--raised);border:1px solid var(--bd);font-size:13px;font-weight:600}
+.chip.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd))}
+.chip.bad{border-color:color-mix(in srgb,var(--bad) 50%,var(--bd))}
+.score-k{font-size:40px;font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums}
+.score-k small{font-size:18px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 16px 12px}
+.kpi-t{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);padding:12px}
+.kpi-t span{font-size:12px;color:var(--mut);display:block;line-height:1.25}
+.kpi-t b{font-size:26px;font-weight:750;font-variant-numeric:tabular-nums}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:0 0 8px;font-size:14px}
+.code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--raised);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;overflow-wrap:anywhere;margin-top:8px}
+.diag{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;margin:0;background:var(--raised);border:1px solid var(--bd);border-radius:10px;padding:10px;color:var(--tx2);overflow-wrap:anywhere}
+.callout{margin-top:8px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,var(--panel));font-weight:650;font-size:14px}
+.pm{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);margin:0 16px 8px;overflow:hidden}
+.pmh{font-size:12px;color:var(--mut);font-weight:650;padding:8px 12px 6px}
+.pr{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-top:1px solid var(--bd);font-weight:600;font-size:14px}
+.pr .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);margin-left:auto;display:grid;place-items:center;flex:none}
+.pr .ck svg{width:14px;height:14px;stroke-width:3}
+.pr.on{background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.pr.on .ck{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.pr.tbd{color:var(--mut);font-weight:500}
+.pr.lost{color:var(--mut);font-weight:500}
+.pr.win{font-weight:750}
+.pr .tagx{margin-left:auto;display:flex;align-items:center;gap:6px}
+.pr .wm{color:var(--ok);width:16px;height:16px}
+.mine{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--raised);border:1px solid var(--bd);color:var(--tx2)}
+.champ{margin:4px 16px 12px;border-radius:var(--r);padding:16px;text-align:center;border:1px dashed var(--bd)}
+.champ svg{width:30px;height:30px;color:var(--acc)}
+.champ b{display:block;font-size:20px;margin:4px 0 2px}
+.champ.won{border-style:solid;background:color-mix(in srgb,var(--acc) 8%,var(--panel));border-color:color-mix(in srgb,var(--acc) 40%,var(--bd))}
+.chal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 16px 12px}
+.chal div{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);padding:10px 6px;text-align:center;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+.chal b{font-size:22px;color:var(--tx);font-variant-numeric:tabular-nums}
+.chal .ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--bd))}
+.chal .bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--bd))}
+.scard{margin:0 16px 12px;border-radius:14px;padding:14px;background:var(--raised);border:1px solid var(--bd)}
+.va .scard{border-top:3px solid var(--acc)}
+.sct{font-weight:750;font-size:16px}
+.scf{margin-top:8px;padding-top:10px;border-top:1px solid var(--bd);font-size:13px;color:var(--tx2)}
+.pp{padding:10px 0;border-top:1px solid var(--bd)}
+.pp:first-of-type{border-top:0}
+.pp .row2{margin-bottom:4px}
+.srow{padding:10px 0;border-top:1px solid var(--bd)}
+.srow:first-of-type{border-top:0}
+.au{padding:10px 0;border-top:1px solid var(--bd)}
+.au:first-child{border-top:0}
+.au .row2 svg{width:16px;height:16px;color:var(--mut)}
+.au .det{margin-top:6px;padding:4px 10px;border-radius:10px;background:var(--raised)}
+.ovl{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:22px;z-index:6}
+.dlg{background:var(--panel);border-radius:16px;padding:18px;border:1px solid var(--bd)}
+.dlg h5{font-size:17px!important;margin-bottom:8px!important}
+.dlg p{font-size:14px;color:var(--tx2)}
+.sk{background:var(--ctl);border-radius:8px}
+@media (prefers-reduced-motion:no-preference){.sk{animation:skp 1.4s ease-in-out infinite}}
+@keyframes skp{50%{opacity:.45}}
+.cen{padding:150px 28px 0;text-align:center}
+.cen .ico{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:var(--ctl);color:var(--acc)}
+.cen .ico svg{width:30px;height:30px}
+.cen h5{font-size:20px!important;margin-bottom:8px!important}
+.cen p{color:var(--tx2);font-size:15px}
+.foot{font-size:13px;color:var(--mut);padding:2px 20px 12px}
+.cbar{position:absolute;right:10px;top:8px;display:flex;color:var(--acc)}
+.cbar span{width:44px;height:44px;display:grid;place-items:center}
+.ab-hero{text-align:center;padding:20px 14px 16px}
+.ab-mark{width:64px;height:64px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:var(--acc);color:var(--onacc)}
+.ab-mark svg{width:34px;height:34px;stroke-width:2}
+.ab-hero h5{font-size:20px;font-weight:750}
+.ab-hero .m{margin-top:2px}
+.ab-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.ab-tags .pill svg{width:14px;height:14px}
+.ab-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ab-i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%,var(--panel));color:var(--acc);flex:none}
+.ab-i svg{width:18px;height:18px}
+.ab-p{font-size:14px;color:var(--tx2);line-height:1.45}
+.ab-p+.ab-p{margin-top:6px}
+.ab-row{margin-top:12px;border-top:1px solid var(--bd)}
+.ab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ab-grid div{border-radius:10px;background:var(--raised);border:1px solid var(--bd);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;font-weight:600;line-height:1.25}
+.ab-grid svg{color:var(--acc)}
+/* --- пики друзей в рейтинге беседы --- */
+.stabs.g5{grid-template-columns:repeat(5,auto);gap:3px}
+.stabs.g5 button{font-size:11.5px;gap:4px;padding:0 3px}
+.fpl{padding:12px 0;border-top:1px solid var(--bd)}
+.fpl:first-child{border-top:0;padding-top:0}
+.fpl.me{background:color-mix(in srgb,var(--acc) 9%,var(--panel));margin:0 -14px;padding:12px 14px;border-radius:10px;border-top-color:transparent}
+.fpl.me:first-child{margin-top:-4px}
+.fpl.me+.fpl{border-top-color:transparent}
+.fph{display:grid;grid-template-columns:22px 32px minmax(0,1fr) auto 16px;gap:8px;align-items:center;min-height:44px}
+.fph.nr{grid-template-columns:32px minmax(0,1fr) auto 16px}
+.fph .pl{font-weight:750;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
+.fph .nm{font-weight:650;line-height:1.2;font-size:15px}
+.fph .nm small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:2px}
+.fph .pt{text-align:right;font-weight:750;font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fph .pt small{font-size:12px;color:var(--mut);font-weight:650}
+.fph .pt em{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--mut);margin-top:2px}
+.fph .pt em.ok{color:var(--ok)}
+.fph .pt em.bad{color:var(--bad)}
+.fph>svg{width:16px!important;height:16px!important;color:var(--mut)}
+.fln{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center;margin-top:9px}
+.flb{font-size:12px;font-weight:700;color:var(--mut)}
+.fts{display:flex;flex-wrap:wrap;gap:7px}
+.ftk{position:relative;width:28px;height:28px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--bd)}
+.ftk.ok{box-shadow:0 0 0 2px var(--ok)}
+.ftk.bad{box-shadow:0 0 0 2px var(--bad)}
+.ftk.bad .lg{opacity:.45}
+.ftk i{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--panel)}
+.fpl.me .ftk i{border-color:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+.ftk.ok i{background:var(--ok);color:#0E2411}
+.ftk.bad i{background:var(--bad);color:#2B0C0C}
+.ftk i svg{width:9px!important;height:9px!important;stroke-width:4}
+.ph .fnote{margin-top:12px}
+.fnone{padding:12px 0}
+.flk svg{width:18px!important;height:18px!important;color:var(--mut)}
+.fst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+.fst span{border:1px solid var(--bd);border-radius:8px;padding:5px 5px;font-size:11px;color:var(--mut);line-height:1.25}
+.fst b{display:block;font-size:14px;color:var(--tx);font-variant-numeric:tabular-nums}
+.fst .ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--bd))}
+.fst .bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--bd))}
+.fst .cur{border-color:color-mix(in srgb,var(--acc) 60%,var(--bd))}
+.fdr{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;gap:6px;align-items:center;min-height:44px;border-top:1px solid var(--bd)}
+.fdh{min-height:28px;border-top:0;font-size:12px;font-weight:700;color:var(--mut)}
+.fdt{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:1.2}
+.fdv{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700}
+.fdv.no{color:var(--mut);font-weight:500}
+.fst span{white-space:nowrap;letter-spacing:-.01em}
+.fph .me-t{white-space:nowrap}
+/* --- вкладка «Рейтинг»: общий рейтинг --- */
+.rk-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rk-big{font-size:40px;font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums;margin-top:2px}
+.rk-big small{font-size:16px;color:var(--mut);font-weight:650}
+.ph .rk-line{font-size:14px;font-weight:650;margin-top:4px}
+.rk-sub{font-size:13px;font-weight:650;color:var(--mut);margin:14px 0 2px}
+.rk-row{display:grid;grid-template-columns:34px 32px minmax(0,1fr) auto 16px;gap:8px;align-items:center;min-height:54px;padding:6px 0;border-top:1px solid var(--bd)}
+.rk-row:first-child,h6+.rk-row,.rk-sub+.rk-row{border-top:0}
+.rk-row .pl{font-weight:750;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
+.rk-row .nm{font-weight:650;font-size:15px;line-height:1.2;min-width:0}
+.rk-row .nm small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:2px}
+.rk-row .pt{text-align:right;font-weight:750;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk-row .pt i{font-style:normal;font-size:12px;color:var(--mut);font-weight:650}
+.rk-row .pt small{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.rk-row>svg{width:16px!important;height:16px!important;color:var(--mut)}
+.rk-row.me{background:color-mix(in srgb,var(--acc) 10%,var(--panel));margin:0 -14px;padding:6px 14px;border-radius:10px;border-top-color:transparent}
+.rk-row.me+.rk-row{border-top-color:transparent}
+.rk-row .me-t{white-space:nowrap}
+.rk-row .av.hid{background:var(--ctl);color:var(--mut)}
+.rk-row .av.hid svg{width:16px;height:16px}
+.rk-gap{display:flex;align-items:center;gap:10px;padding:12px 0 0;color:var(--mut);font-size:12px;font-weight:600;border-top:1px solid var(--bd)}
+.rk-gap::before,.rk-gap::after{content:"";flex:1;border-top:1px dashed var(--bd)}
+.rk-gap+.grp{margin-top:10px}
+.ph .rk-note{margin-top:8px}
+.rk-wait{display:flex;gap:12px;align-items:flex-start}
+.rk-wait>svg{color:var(--acc);margin-top:1px}
+.rk-wait b{display:block;font-size:15px;line-height:1.3;margin-bottom:4px}
+.rk-mine{margin-top:12px;border-top:1px solid var(--bd)}
+.rk-okic{color:var(--ok);display:grid;place-items:center}
+.rk-opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--bd);border-radius:var(--r);background:var(--panel);margin:0 16px 10px}
+.rk-opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+.rk-opt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);flex:none;margin-top:1px;display:grid;place-items:center}
+.rk-opt.on .rd{border-color:var(--acc)}
+.rk-opt.on .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.rk-opt b{display:block;font-size:16px;line-height:1.3}
+.rk-opt p{font-size:13px;color:var(--mut);margin-top:2px}
+/* --- вкладка «Архив» --- */
+.ar-card .ar-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ar-card .ar-h b{display:block;font-size:16px;font-weight:700;line-height:1.25}
+.ar-card .ar-h .m{display:block;margin-top:2px}
+.ar-card .ar-h>svg{width:18px;height:18px;color:var(--mut);margin-top:2px}
+.ar-ch{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--tx2);line-height:1.3}
+.ar-ch>span:not(.lg){flex:1;min-width:0}
+.ar-ch b{color:var(--tx)}
+.ar-res{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.ar-big{font-size:30px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+.ar-big small{font-size:14px;color:var(--mut);font-weight:650}
+.ar-res .m{display:block;margin-top:4px}
+.ar-pl{text-align:right}
+.ar-pl b{display:block;font-size:22px;font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums}
+.ph .ar-no{margin-top:10px}
+.ar-cen{padding:28px 24px 18px}
+.ar-top{align-items:flex-start}
+.ar-place{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.ar-place b{font-size:32px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}
+.ph .ar-line{font-size:13px;color:var(--tx2);margin-top:10px}
+.li .v .pill svg{width:14px;height:14px}
+
+/* site: team logo tiles (sample marks) */
+.va .lg.lgx{background:#FFFFFF!important;border-style:solid;border-color:#4A4A4A;overflow:hidden}
+.lg.lgx svg{width:66%;height:66%;display:block}
+.va .lg.lgx.em{background:#2A2A2A!important}
+.lg.lgx.em svg{width:56%;height:56%;fill:none;stroke:#8E8E93;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+</style>
+</head>
+<body>
+<header class="w-top">
+ <div class="w-topin">
+  <a class="w-logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Pick’em</a>
+  <nav class="w-menu" aria-label="Разделы сайта">
+   <a href="#rules">Как играть</a><a href="#rating">Рейтинг</a><a href="#groups">Беседы</a><a href="#archive">Архив</a><a href="#steam">Steam</a><a href="#faq">Вопросы</a>
+  </nav>
+  <a class="w-btn" href="https://t.me/pickem_major_bot/pickem" target="_blank" rel="noopener">Открыть Pick’em</a>
+ </div>
+</header>
+
+<main>
+<section class="w-hero" id="top">
+ <div class="w-in">
+  <h1>Прогнозы на мажор CS2<br> прямо в Telegram</h1>
+  <div class="w-herogrid">
+   <div>
+    <p class="w-lede">Выберите 10 команд на каждую стадию, следите за счётом после каждого матча и смотрите своё место среди всех игроков и в беседе с друзьями. Прошлые мажоры с вашими итогами остаются в архиве.</p>
+    <div class="w-cta">
+     <a class="w-btn" href="https://t.me/pickem_major_bot/pickem" target="_blank" rel="noopener">Открыть Pick’em в Telegram</a>
+     <a class="w-btn w-btn-g" href="#rules">Как играть</a>
+    </div>
+    <p class="w-note">Работает внутри Telegram на телефоне и компьютере, ничего не нужно устанавливать. Бот: <a href="https://t.me/pickem_major_bot" target="_blank" rel="noopener">@pickem_major_bot</a></p>
+   </div>
+   <dl class="w-facts">
+    <div><dt><span data-count="10">10</span></dt><dd>пиков на каждую стадию швейцарки</dd></div>
+    <div><dt><span data-count="4">4</span></dt><dd>стадии мажора: три швейцарки и <span class="w-nw">плей-офф</span></dd></div>
+    <div><dt><span data-count="5">5</span><small>/10</small></dt><dd>верных пиков дают зачёт стадии</dd></div>
+   </dl>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot" style="--i:0"><figcaption>Прогноз</figcaption><div class="w-dev" data-ph="picks" role="img" aria-label="Экран «Пики»: редактор прогноза со слотами 3–0, Проход и 0–3"></div></figure>
+   <figure class="w-shot" style="--i:1"><figcaption>Счёт стадии</figcaption><div class="w-dev" data-ph="live" role="img" aria-label="Экран счёта стадии: 4 верных из 10 и отметки у каждого пика"></div></figure>
+   <figure class="w-shot" style="--i:2"><figcaption>Рейтинг</figcaption><div class="w-dev" data-ph="rOverview" role="img" aria-label="Вкладка «Рейтинг»: 214 место из 1 284 игроков, лидеры и рейтинги бесед"></div></figure>
+   <figure class="w-shot" style="--i:3"><figcaption>Архив</figcaption><div class="w-dev" data-ph="aList" role="img" aria-label="Вкладка «Архив»: прошлые мажоры, ваши итоги и сводка за всё время"></div></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band w-alt" id="features">
+ <div class="w-in">
+  <h2>Что умеет Pick’em</h2>
+  <p class="w-sub">Пять вкладок Mini App и карточки для любого чата. Все разделы ниже показаны на экранах Mini App: наведите курсор на телефон или нажмите на него, и экран прокрутится.</p>
+  <div class="w-ixg">
+   <div class="w-ix"><h3><span class="w-ic" data-ic="target"></span><a href="#picks">Пики</a></h3><ul><li>Прогноз 2/6/2 на каждую стадию швейцарки</li><li>Сетка <span class="w-nw">плей-офф</span> от четвертьфиналов до чемпиона</li><li>Счёт и отметки после каждого матча</li></ul></div>
+   <div class="w-ix"><h3><span class="w-ic" data-ic="chart"></span><a href="#rating">Рейтинг</a> <span class="w-new">Новое</span></h3><ul><li>Ваше место среди всех игроков мажора</li><li>Весь турнир и каждая стадия отдельно</li><li>Имя или «Скрытый игрок»: выбираете вы</li><li>Рядом рейтинги ваших бесед</li></ul></div>
+   <div class="w-ix"><h3><span class="w-ic" data-ic="arch"></span><a href="#archive">Архив</a> <span class="w-new">Новое</span></h3><ul><li>Прошлые мажоры и ваш итог в каждом</li><li>Прогнозы с отметками, таблицы стадий и сетка</li><li>Итоги бесед и сводка за всё время</li></ul></div>
+   <div class="w-ix"><h3><span class="w-ic" data-ic="group"></span><a href="#groups">Беседы</a></h3><ul><li>Рейтинг беседы по стадии и за турнир</li><li>Пики друзей с отметками «верно» и «мимо»</li><li>Подключение карточкой или командой /pickem</li><li>Сообщения бота о старте, дедлайне и итогах</li></ul></div>
+   <div class="w-ix"><h3><span class="w-ic" data-ic="share"></span><a href="#share">Поделиться</a></h3><ul><li>Карточка прогноза картинкой или текстом</li><li>Ссылка на прогноз, которую можно отозвать</li><li>Карточки @pickem_major_bot в любом чате</li></ul></div>
+   <div class="w-ix"><h3><span class="w-ic" data-ic="cal"></span><a href="#matches">Матчи</a></h3><ul><li>LIVE, расписание и итоги, свежие сверху</li><li>Время по часам вашего телефона или компьютера</li><li>Логотип у каждой команды</li><li>Данные HLTV, запасной источник PandaScore</li></ul></div>
+   <div class="w-ix"><h3><span class="w-ic" data-ic="pad"></span><a href="#steam">Steam</a></h3><ul><li>Синхронизация с Pick’em в CS2</li><li>Прогнозы из игры подтягиваются в бот</li><li>Новый код Steam на каждый мажор</li></ul></div>
+   <div class="w-ix"><h3><span class="w-ic" data-ic="user"></span><a href="#more">Профиль</a></h3><ul><li>Мои беседы, правила и диагностика</li><li>«О боте»: фанатский проект, сделан с ИИ</li><li>Прогноз кнопками в чате, если Mini App не открылась</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="w-band" id="rules">
+ <div class="w-in">
+  <h2>Как играть: 10 пиков на стадию, зачёт с 5 верных</h2>
+  <p class="w-sub">Stage 1, 2 и 3 идут по швейцарской системе: 16 команд, три победы выводят дальше, три поражения выбивают. Вы угадываете, с каким счётом команды закончат стадию.</p>
+  <div class="w-rules">
+   <div>
+    <div class="w-scroll"><div class="w-swiss" role="img" aria-label="Швейцарская система: 16 команд играют до трёх побед или трёх поражений. Выходят 2 команды с 3–0, по 3 с 3–1 и 3–2; вылетают 2 с 0–3, по 3 с 1–3 и 2–3."><div class="w-swh"><span>Старт</span><span>Раунд 1</span><span>Раунд 2</span><span>Раунд 3</span><span>Раунд 4</span><span>Раунд 5</span></div><div class="w-swb"><svg viewBox="0 0 600 700" preserveAspectRatio="none" aria-hidden="true"><path class="w-ln" style="--c:0" vector-effect="non-scaling-stroke" d="M93 350L107 250M93 350L107 450"/><path class="w-ln" style="--c:1" vector-effect="non-scaling-stroke" d="M193 250L207 150M193 250L207 350M193 450L207 350M193 450L207 550"/><path class="w-ln" style="--c:2" vector-effect="non-scaling-stroke" d="M293 150L307 50M293 150L307 250M293 350L307 250M293 350L307 450M293 550L307 450M293 550L307 650"/><path class="w-ln" style="--c:3" vector-effect="non-scaling-stroke" d="M393 250L407 150M393 250L407 350M393 450L407 350M393 450L407 550"/><path class="w-ln" style="--c:4" vector-effect="non-scaling-stroke" d="M493 350L507 250M493 350L507 450"/></svg><div class="w-sb" style="grid-column:1;grid-row:4;--c:0"><b>0–0</b><span class="w-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="w-sb" style="grid-column:2;grid-row:3;--c:1"><b>1–0</b><span class="w-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="w-sb" style="grid-column:2;grid-row:5;--c:1"><b>0–1</b><span class="w-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="w-sb" style="grid-column:3;grid-row:2;--c:2"><b>2–0</b><span class="w-dots"><i></i><i></i><i></i><i></i></span></div><div class="w-sb" style="grid-column:3;grid-row:4;--c:2"><b>1–1</b><span class="w-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="w-sb" style="grid-column:3;grid-row:6;--c:2"><b>0–2</b><span class="w-dots"><i></i><i></i><i></i><i></i></span></div><div class="w-sb w-k30" style="grid-column:4;grid-row:1;--c:3"><b>3–0</b><span class="w-dots"><i></i><i></i></span></div><div class="w-sb" style="grid-column:4;grid-row:3;--c:3"><b>2–1</b><span class="w-dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="w-sb" style="grid-column:4;grid-row:5;--c:3"><b>1–2</b><span class="w-dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="w-sb w-k03" style="grid-column:4;grid-row:7;--c:3"><b>0–3</b><span class="w-dots"><i></i><i></i></span></div><div class="w-sb w-kadv" style="grid-column:5;grid-row:2;--c:4"><b>3–1</b><span class="w-dots"><i></i><i></i><i></i></span></div><div class="w-sb" style="grid-column:5;grid-row:4;--c:4"><b>2–2</b><span class="w-dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="w-sb w-kout" style="grid-column:5;grid-row:6;--c:4"><b>1–3</b><span class="w-dots"><i></i><i></i><i></i></span></div><div class="w-sb w-kadv" style="grid-column:6;grid-row:3;--c:5"><b>3–2</b><span class="w-dots"><i></i><i></i><i></i></span></div><div class="w-sb w-kout" style="grid-column:6;grid-row:5;--c:5"><b>2–3</b><span class="w-dots"><i></i><i></i><i></i></span></div></div></div></div>
+    <p class="w-swcap">Каждая точка обозначает команду. После каждого раунда победители уходят вверх, проигравшие вниз.</p>
+    <button class="w-replay" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Показать по раундам ещё раз</button>
+   </div>
+   <div class="w-leg">
+    <div><i class="w-k30"></i><div><b>3–0: 2 команды</b><p>Пройдут дальше без единого поражения.</p></div></div>
+    <div><i class="w-kadv"></i><div><b>Проход: 6 команд</b><p>Пройдут со счётом 3–1 или 3–2.</p></div></div>
+    <div><i class="w-k03"></i><div><b>0–3: 2 команды</b><p>Вылетят, не выиграв ни одного матча.</p></div></div>
+    <div><i class="w-kout"></i><div><b>1–3 и 2–3</b><p>Эти команды тоже вылетают, но угадывать их не нужно.</p></div></div>
+    <p class="w-legnote">Категории не пересекаются: команда из «3–0», вышедшая с 3–1, не засчитывается.</p>
+   </div>
+  </div>
+  <div class="w-trio">
+   <div><div class="w-big">7 <span>пиков: 4 + 2 + 1</span></div><h3>Плей-офф</h3><p>8 команд и сетка целиком: победители четвертьфиналов, финалисты и чемпион. Три испытания: 2 верных в 1/4, 1 верный в 1/2 и угаданный чемпион.</p></div>
+   <div><div class="w-big">6 <span>зачётов за мажор</span></div><h3>Очки и зачёты</h3><p>Каждый верный пик приносит очко. Рейтинг считает очки, при равенстве смотрит на зачёты: по одному за стадию швейцарки и три в <span class="w-nw">плей-офф</span>. Если совпадает и то и другое, место общее.</p></div>
+   <div><div class="w-big">1-й <span>матч стадии закрывает приём</span></div><h3>Дедлайн</h3><p>Прогноз можно менять до первого матча стадии. Потом он фиксируется, и счёт растёт по ходу матчей.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="w-band w-alt" id="picks">
+ <div class="w-in w-feat">
+  <div class="w-ftxt">
+   <h2>Прогноз за минуту, менять можно до первого матча</h2>
+   <p class="w-sub">Редактор показывает, сколько команд ещё выбрать и сколько времени осталось до закрытия приёма.</p>
+   <ul class="w-list">
+    <li><b>Слоты 2/6/2 и сетка 16 команд.</b> Выберите категорию и нажмите на команду, она встанет в свободный слот.</li>
+    <li><b>Черновик не пропадёт.</b> Выбор хранится на телефоне, пока вы не сохраните прогноз.</li>
+    <li><b>«Случайно» и «Очистить».</b> Оба действия спрашивают подтверждение, последний шаг можно отменить.</li>
+    <li><b>Проверка перед сохранением.</b> Все 10 команд по категориям и срок, до которого прогноз можно изменить, по часам вашего устройства.</li>
+    <li><b>Два устройства.</b> Если прогноз сохранили на другом телефоне, обе версии показываются рядом, и вы выбираете одну.</li>
+    <li><b>Три отдельных статуса.</b> Официальный статус стадии, приём в боте и свежесть данных не смешиваются.</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="picks" role="img" aria-label="Редактор прогноза"></div><figcaption>Редактор прогноза</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="review" role="img" aria-label="Проверка прогноза перед сохранением"></div><figcaption>Проверка перед сохранением</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band" id="live">
+ <div class="w-in w-feat w-rev w-one">
+  <div class="w-ftxt">
+   <h2>Счёт обновляется после каждого матча</h2>
+   <p class="w-sub">Пока стадия идёт, у каждого пика есть отметка, а сверху видно, сколько осталось до зачёта.</p>
+   <div class="w-marks" aria-label="Отметки у пиков">
+    <span class="w-mark w-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Верно</span>
+    <span class="w-mark w-bad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Мимо</span>
+    <span class="w-mark w-wait"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Ждёт</span>
+   </div>
+   <ul class="w-list">
+    <li><b>Значок и слово.</b> Отметки различаются не только цветом, их легко прочитать на любом экране.</li>
+    <li><b>Сколько до зачёта.</b> «Ещё 1 верный» или «без зачёта», когда 5 верных уже не набрать.</li>
+    <li><b>Таблица стадии.</b> Рекорды команд после каждого раунда и куда вы поставили каждую из них.</li>
+    <li><b>Данные уточняются.</b> Пока результат не подтверждён, «ждёт» не превращается в «мимо».</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".8">
+   <figure class="w-shot"><div class="w-dev" data-ph="live" role="img" aria-label="Счёт стадии: Stage 2 после трёх раундов"></div><figcaption>Stage 2 после трёх раундов</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band w-alt" id="playoffs">
+ <div class="w-in w-feat">
+  <div class="w-ftxt">
+   <h2>Плей-офф: сетка от четвертьфиналов до чемпиона</h2>
+   <p class="w-sub">Пары следующего раунда собираются из ваших же выборов, пустые места подписаны.</p>
+   <ul class="w-list">
+    <li><b>7 пиков.</b> 4 победителя четвертьфиналов, 2 финалиста и чемпион.</li>
+    <li><b>Три испытания.</b> 2 верных в 1/4, 1 верный в 1/2 и угаданный чемпион. Каждое даёт свой зачёт.</li>
+    <li><b>Итоги.</b> Счёт из 7, отметка по каждому испытанию и сетка с настоящими победителями рядом с вашими.</li>
+    <li><b>Неполная сетка.</b> Пока не все пары известны, показываем известные команды, а «Случайно» выключено.</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="poEdit" role="img" aria-label="Сетка плей-офф"></div><figcaption>Сетка <span class="w-nw">плей-офф</span></figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="poRes" role="img" aria-label="Итоги плей-офф"></div><figcaption>Итоги <span class="w-nw">плей-офф</span></figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band" id="rating">
+ <div class="w-in w-feat w-rev">
+  <div class="w-ftxt">
+   <h2>Ваше место среди всех <span class="w-nw">игроков <span class="w-new">Новое</span></span></h2>
+   <p class="w-sub">Вкладка «Рейтинг» начинается с общего рейтинга всех, кто сделал прогноз на мажор. Ниже рейтинги ваших бесед.</p>
+   <ul class="w-list">
+    <li><b>Весь турнир и каждая стадия.</b> Переключатель сверху: турнир, Stage 1, 2, 3 и <span class="w-nw">плей-офф</span>. Пока стадия идёт, места меняются после каждого матча.</li>
+    <li><b>Блок «Вокруг вас».</b> Не нужно листать до своего места: ваша строка и соседи по таблице показаны отдельно.</li>
+    <li><b>Равный счёт делит место.</b> При равных очках выше тот, у кого больше зачётов. Если совпадает и то и другое, место общее, и рядом написано, сколько игроков его делят.</li>
+    <li><b>Имя выбираете вы.</b> Сначала вы «Скрытый игрок»: место и очки видны, имя нет. Показать имя вроде <span class="w-nw">«Максим К.»</span> можно в любой момент, в беседах от этого ничего не меняется.</li>
+    <li><b>Без чужих прогнозов.</b> В общем рейтинге только места и очки, ни пиков, ни сводок «кто кого выбрал». Пики друзей видны только в рейтинге беседы.</li>
+    <li><b>Карточка игрока.</b> Нажмите на строку: очки, зачёты и счёт по стадиям рядом с вашими.</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="rOverview" role="img" aria-label="Вкладка «Рейтинг»: ваше место среди всех игроков, лидеры и рейтинги бесед"></div><figcaption>Вкладка «Рейтинг»</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="rGlobal" role="img" aria-label="Общий рейтинг: первая десятка и блок «Вокруг вас»"></div><figcaption>Общий рейтинг</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band w-alt" id="groups">
+ <div class="w-in w-feat">
+  <div class="w-ftxt">
+   <h2>Пики друзей прямо в рейтинге беседы</h2>
+   <p class="w-sub">Открыли рейтинг беседы и сразу видно, кого выбрал каждый. Больше не нужно спрашивать в чате.</p>
+   <ul class="w-list">
+    <li><b>Место, счёт и совпадение.</b> Равный счёт делит место, рядом с именем «совпадает 7 из 10» с вашим прогнозом.</li>
+    <li><b>10 логотипов с отметками.</b> По категориям 3–0, Проход и 0–3, в <span class="w-nw">плей-офф</span> по раундам.</li>
+    <li><b>Прогноз друга целиком.</b> Нажмите на игрока: все его команды, путь к зачёту и где вы разошлись. Открытая карточка обновляется вместе с таблицей.</li>
+    <li><b>До дедлайна.</b> Видна последняя сохранённая версия, если так настроен бот. Черновик видите только вы.</li>
+    <li><b>Только по игрокам.</b> Сводки «кто кого выбрал» нет, чтобы никто не ставил как большинство.</li>
+    <li><b>Участие по согласию.</b> Беседа подключается карточкой @pickem_major_bot или командой /pickem. В рейтинге только те, кто подтвердил участие.</li>
+    <li><b>Бот пишет в беседу.</b> Старт приёма, кто уже сделал прогноз, напоминание перед закрытием и итоги стадии.</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="fLive" role="img" aria-label="Рейтинг беседы с пиками друзей"></div><figcaption>Рейтинг беседы</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="fCard" role="img" aria-label="Прогноз друга целиком"></div><figcaption>Прогноз друга</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band" id="archive">
+ <div class="w-in w-feat w-rev">
+  <div class="w-ftxt">
+   <h2>Прошлые мажоры и ваши <span class="w-nw">итоги <span class="w-new">Новое</span></span></h2>
+   <p class="w-sub">Когда бот переходит на следующий мажор, прошлый целиком попадает в архив. Открыть его можно в любой момент, только для просмотра.</p>
+   <ul class="w-list">
+    <li><b>Итог каждого мажора.</b> Зачёты, очки, ваше место среди всех игроков и угадали ли вы чемпиона.</li>
+    <li><b>«За всё время».</b> Сколько мажоров вы сыграли, сколько зачётов набрали, лучшее место и сколько раз угадали чемпиона.</li>
+    <li><b>Прогнозы с отметками.</b> Каждая стадия и сетка <span class="w-nw">плей-офф</span>: ваши пики с отметками «верно» и «мимо» рядом с итоговыми таблицами.</li>
+    <li><b>Итоги бесед.</b> Кто выиграл в каждой вашей беседе. Прогнозы друзей открываются по тем же правилам, что в рейтинге беседы.</li>
+    <li><b>История не меняется.</b> Итоги фиксируются при переходе на следующий мажор и потом не пересчитываются.</li>
+    <li><b>Даже если вы не играли.</b> Мажор всё равно есть в списке, с итогами турнира и ваших бесед.</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="aList" role="img" aria-label="Архив: сводка за всё время и прошлые мажоры"></div><figcaption>Прошлые мажоры</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="aMajor" role="img" aria-label="Итог мажора: зачёты, место, чемпион, стадии и беседы"></div><figcaption>Итог мажора</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band w-alt" id="share">
+ <div class="w-in w-feat">
+  <div class="w-ftxt">
+   <h2>Поделиться прогнозом в любом чате</h2>
+   <p class="w-sub">Карточка собирается из сохранённого прогноза, а отправку подтверждает сам Telegram.</p>
+   <ul class="w-list">
+    <li><b>Картинка или текст.</b> Карточка с прогнозом по категориям и логотипами команд или короткий текст, если так удобнее.</li>
+    <li><b>Ссылка на прогноз.</b> Друзья открывают его только для просмотра и переходят к своему Pick’em. Ссылку можно отозвать.</li>
+    <li><b>Только сохранённое.</b> Черновики никуда не уходят, перед отправкой есть предупреждение о приватности.</li>
+    <li><b>Карточки в любом чате.</b> Наберите @pickem_major_bot в поле сообщения и выберите карточку:</li>
+   </ul>
+   <div class="w-cards"><span>Текущая стадия</span><span>Матчи LIVE</span><span>Предстоящие матчи</span><span>Результаты</span><span>Правила</span><span>Приглашение в Pick’em</span></div>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="sharePrev" role="img" aria-label="Предпросмотр карточки прогноза"></div><figcaption>Предпросмотр карточки</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="shared" role="img" aria-label="Прогноз по ссылке"></div><figcaption>Прогноз по ссылке</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band" id="matches">
+ <div class="w-in w-feat w-rev">
+  <div class="w-ftxt">
+   <h2>Матчи: LIVE, расписание и итоги</h2>
+   <p class="w-sub">Источник данных, время последнего обновления и ваш часовой пояс всегда видны в шапке.</p>
+   <ul class="w-list">
+    <li><b>Всё по датам.</b> Идущие матчи сверху, затем ближайшие. Завершённые идут от новых к старым.</li>
+    <li><b>Время вашего устройства.</b> Матчи показаны по часам телефона или компьютера, а пояс подписан: «время телефона, UTC+5».</li>
+    <li><b>Логотип у каждой команды.</b> На всех вкладках, в архиве и на картинке прогноза.</li>
+    <li><b>Победитель выделен.</b> Цветом и словом, проигравший приглушён.</li>
+    <li><b>HLTV и PandaScore.</b> Данные с HLTV.org, при сбое из запасного источника. У каждого матча ссылка на HLTV, обновить можно вручную.</li>
+    <li><b>Без выдуманного LIVE.</b> Если связи нет, показываем сохранённую копию с временем, а неподтверждённый матч помечаем «Статус уточняется».</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="matches" role="img" aria-label="Все матчи"></div><figcaption>Все матчи</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="mres" role="img" aria-label="Итоги матчей, свежие сверху"></div><figcaption>Итоги</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band w-alt" id="steam">
+ <div class="w-in w-feat">
+  <div class="w-ftxt">
+   <h2>Прогноз попадает в Pick’em в самой игре</h2>
+   <p class="w-sub">Привяжите Steam, и бот будет переносить прогнозы между Telegram и CS2.</p>
+   <ul class="w-list">
+    <li><b>Привязка за три шага.</b> Ссылка на профиль Steam и код «Управление прогнозами» со страницы поддержки Steam.</li>
+    <li><b>Код даёт доступ только к прогнозам.</b> Об этом предупреждаем прямо на экране привязки.</li>
+    <li><b>Новый код на каждый мажор.</b> Код Steam действует только для одного мажора. Когда начнётся следующий, бот попросит новый код и объяснит, где его взять.</li>
+    <li><b>В обе стороны.</b> Сохранённый прогноз уходит в игру, а сделанный в игре подтягивается в бот.</li>
+    <li><b>Статус по стадиям.</b> Синхронизировано, в очереди, конфликт или повтор через несколько минут.</li>
+    <li><b>Правило Valve.</b> После первого матча стадии пики в игре уже не меняются, бот предупреждает об этом заранее.</li>
+    <li><b>Отвязать</b> можно в любой момент, с подтверждением.</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="steamLink" role="img" aria-label="Привязка Steam"></div><figcaption>Привязка Steam</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="steam" role="img" aria-label="Синхронизация со Steam"></div><figcaption>Синхронизация</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band" id="more">
+ <div class="w-in w-feat w-rev">
+  <div class="w-ftxt">
+   <h2>Профиль, помощь и запасные пути</h2>
+   <p class="w-sub">Всё, что пригодится, если что-то пошло не так.</p>
+   <ul class="w-list">
+    <li><b>Профиль.</b> Steam, мои беседы, правила, диагностика и версия приложения.</li>
+    <li><b>«О боте».</b> Pick’em сделали фанаты CS2, полностью с помощью ИИ. Бот работает на бесплатном хостинге, поэтому возможны перебои.</li>
+    <li><b>Диагностика.</b> Отчёт без личных данных копируется одной кнопкой, с ним проще разобраться с ошибкой.</li>
+    <li><b>Где угодно.</b> Telegram на Android, iOS, компьютере и в вебе.</li>
+    <li><b>Без Mini App.</b> <span class="w-mono">/chatpick</span> соберёт прогноз кнопками прямо в чате с ботом, <span class="w-mono">/mypicks</span> покажет ваши пики и результаты.</li>
+    <li><b>Понятные состояния.</b> Загрузка той же формы, что экран, «Повторить» при ошибке и «Нужен вход», если сессия истекла.</li>
+   </ul>
+  </div>
+  <div class="w-row" data-kmax=".78">
+   <figure class="w-shot"><div class="w-dev" data-ph="profile" role="img" aria-label="Профиль"></div><figcaption>Профиль</figcaption></figure>
+   <figure class="w-shot"><div class="w-dev" data-ph="about" role="img" aria-label="О боте: фанатский проект, сделан с помощью ИИ, бесплатный хостинг"></div><figcaption>О боте</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="w-band w-alt" id="faq">
+ <div class="w-in">
+  <h2>Вопросы</h2>
+  <div class="w-faqg">
+   <div class="w-qa">
+    <div><h3>Нужно что-то устанавливать?</h3><p>Нет. Pick’em открывается внутри Telegram на телефоне, компьютере и в веб-версии. Нужен только аккаунт Telegram.</p></div>
+    <div><h3>До какого момента можно менять прогноз?</h3><p>До первого матча стадии. Потом прогноз фиксируется, и начинается подсчёт очков.</p></div>
+    <div><h3>Кто видит меня в общем рейтинге?</h3><p>Место и очки видят все игроки. Имя видно, только если вы сами его включили, иначе вы «Скрытый игрок». Ваши прогнозы в общем рейтинге не видны никому.</p></div>
+    <div><h3>Видят ли друзья мой прогноз до дедлайна?</h3><p>Только если вы участвуете в рейтинге беседы. Тогда до дедлайна видна последняя сохранённая версия, если так настроен бот. Черновик видите только вы.</p></div>
+    <div><h3>Где посмотреть прошлые мажоры?</h3><p>Во вкладке «Архив». Мажор попадает туда, когда бот переходит на следующий, вместе с вашими прогнозами, местом и итогами бесед.</p></div>
+    <div><h3>Обязательно привязывать Steam?</h3><p>Нет. Steam нужен, только если хотите, чтобы прогноз появился в Pick’em в игре. Код из поддержки Steam даёт доступ только к прогнозам и действует один мажор.</p></div>
+    <div><h3>Как добавить Pick’em в беседу?</h3><p>Наберите @pickem_major_bot в беседе и отправьте карточку для беседы или добавьте бота в группу и напишите /pickem. Каждый участник сам подтверждает участие.</p></div>
+    <div><h3>В каком часовом поясе время?</h3><p>В Mini App время показано по часам вашего телефона или компьютера, пояс подписан. В сообщениях бота и на картинках в беседах время сервера с подписью пояса, например «МСК».</p></div>
+    <div><h3>Mini App не открывается. Что делать?</h3><p>Напишите боту /chatpick и сделайте прогноз кнопками прямо в чате. /mypicks покажет ваши пики и результаты.</p></div>
+    <div><h3>Почему бот иногда не отвечает?</h3><p>Pick’em работает на бесплатном хостинге, поэтому возможны перебои: бот может отвечать с задержкой или быть временно недоступен. Попробуйте немного позже.</p></div>
+    <div><h3>Откуда берутся результаты?</h3><p>С HLTV.org, а при сбое из PandaScore. Время последнего обновления видно на экране «Матчи».</p></div>
+    <div><h3>Это официальный Pick’em от Valve?</h3><p>Нет, это фанатский проект, полностью сделанный с помощью ИИ. Синхронизация с игрой идёт через официальный Steam Web API и только по вашему коду.</p></div>
+   </div>
+   <aside class="w-cmds" aria-label="Команды бота">
+    <h3>Команды бота</h3>
+    <h4>В личке с ботом</h4>
+    <dl>
+     <dt>/pickem</dt><dd>открыть Pick’em</dd>
+     <dt>/chatpick</dt><dd>прогноз кнопками в чате</dd>
+     <dt>/mypicks</dt><dd>мои пики и результаты</dd>
+     <dt>/steam</dt><dd>синхронизация с Pick’em в CS2</dd>
+     <dt>/rules</dt><dd>правила</dd>
+    </dl>
+    <h4>В беседе</h4>
+    <dl><dt>@pickem_major_bot </dt><dd>рейтинг и прогнозы беседы</dd></dl>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="w-go" id="start">
+ <div class="w-in w-gog">
+  <div>
+   <h2>Сделайте прогноз на текущую стадию</h2>
+   <p>Откройте Pick’em в Telegram.<span class="w-desk"> Если вы за компьютером, наведите камеру телефона на код, и бот откроется на телефоне.</span></p>
+   <div class="w-cta">
+    <a class="w-btn" href="https://t.me/pickem_major_bot/pickem" target="_blank" rel="noopener">Открыть Pick’em</a>
+    <a class="w-btn w-btn-g" href="https://t.me/pickem_major_bot" target="_blank" rel="noopener">Написать боту</a>
+   </div>
+  </div>
+  <div class="w-qrw"><svg class="w-qr" viewBox="-4 -4 37 37" role="img" aria-label="QR-код: ссылка на Pick’em в Telegram" shape-rendering="crispEdges"><rect x="-4" y="-4" width="37" height="37" fill="#FFF8EF"/><path fill="#17120D" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM15 0h1v1h-1zM17 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM15 1h4v1h-4zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM15 2h2v1h-2zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h6v1h-6zM16 4h5v1h-5zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h10v1h-10zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h3v1h-3zM13 7h1v1h-1zM15 7h2v1h-2zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h1v1h-1zM11 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h5v1h-5zM2 9h1v1h-1zM4 9h2v1h-2zM8 9h2v1h-2zM11 9h2v1h-2zM16 9h1v1h-1zM19 9h4v1h-4zM24 9h1v1h-1zM28 9h1v1h-1zM2 10h1v1h-1zM4 10h3v1h-3zM9 10h1v1h-1zM11 10h1v1h-1zM15 10h4v1h-4zM20 10h1v1h-1zM22 10h3v1h-3zM1 11h2v1h-2zM10 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM18 11h3v1h-3zM22 11h4v1h-4zM27 11h1v1h-1zM1 12h1v1h-1zM4 12h3v1h-3zM8 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM19 12h2v1h-2zM25 12h2v1h-2zM3 13h1v1h-1zM8 13h2v1h-2zM13 13h2v1h-2zM16 13h2v1h-2zM20 13h1v1h-1zM22 13h3v1h-3zM28 13h1v1h-1zM1 14h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM13 14h5v1h-5zM20 14h2v1h-2zM23 14h4v1h-4zM0 15h2v1h-2zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM11 15h3v1h-3zM20 15h2v1h-2zM23 15h1v1h-1zM27 15h1v1h-1zM0 16h2v1h-2zM3 16h1v1h-1zM5 16h4v1h-4zM10 16h2v1h-2zM14 16h2v1h-2zM17 16h1v1h-1zM19 16h1v1h-1zM25 16h2v1h-2zM0 17h2v1h-2zM4 17h1v1h-1zM8 17h2v1h-2zM11 17h2v1h-2zM16 17h1v1h-1zM18 17h7v1h-7zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h5v1h-5zM15 18h4v1h-4zM20 18h3v1h-3zM26 18h1v1h-1zM0 19h1v1h-1zM2 19h2v1h-2zM9 19h1v1h-1zM14 19h2v1h-2zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM5 20h2v1h-2zM8 20h3v1h-3zM17 20h1v1h-1zM20 20h5v1h-5zM26 20h3v1h-3zM8 21h3v1h-3zM13 21h2v1h-2zM16 21h3v1h-3zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM9 22h2v1h-2zM13 22h3v1h-3zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h4v1h-4zM13 23h1v1h-1zM15 23h1v1h-1zM19 23h2v1h-2zM24 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM14 24h4v1h-4zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h2v1h-2zM12 25h1v1h-1zM16 25h1v1h-1zM19 25h2v1h-2zM25 25h4v1h-4zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h3v1h-3zM13 26h1v1h-1zM15 26h2v1h-2zM20 26h3v1h-3zM24 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h2v1h-2zM24 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h2v1h-2zM17 28h3v1h-3zM22 28h5v1h-5z"/></svg>Код открывает Pick’em в Telegram</div>
+ </div>
+</section>
+</main>
+
+<footer class="w-foot">
+ <div class="w-in w-footg">
+  <div>
+   <a class="w-logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Pick’em</a>
+   <p>Прогнозы на мажоры CS2 в Telegram.</p>
+  </div>
+  <nav aria-label="Ссылки в подвале">
+   <a href="#rules">Как играть</a><a href="#features">Возможности</a><a href="#rating">Рейтинг</a><a href="#archive">Архив</a><a href="#faq">Вопросы</a><a href="https://t.me/pickem_major_bot" target="_blank" rel="noopener">@pickem_major_bot</a>
+  </nav>
+  <div>
+   <p>Фанатский проект, полностью сделан с помощью ИИ. Не связан с Valve, HLTV, PandaScore, организаторами турниров и командами. Counter-Strike и CS2 являются товарными знаками Valve Corporation.</p>
+   <p>Экраны на сайте: макеты Mini App 1.4 в стиле «Графит». Имена и счёт на них для примера, логотипы команд условные.</p>
+  </div>
+ </div>
+</footer>
+
+
+<script>
+{
+const I={
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+ chart:'<path d="M4 20v-5m5 5V9m5 11V5m5 15V2"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+ arch:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9m-9 4h4"/>',
+ user:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',
+ home:'<path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/>',
+ cup:'<path d="M7 3h10v6a5 5 0 01-10 0zM7 5H3v3a4 4 0 004 4M17 5h4v3a4 4 0 01-4 4M12 14v6m-5 1h10"/>',
+ db:'<path d="M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0zM3 6c0 5 18 5 18 0M3 12c0 5 18 5 18 0"/>',
+ users:'<path d="M8 11a4 4 0 100-8 4 4 0 000 8M15 4a4 4 0 010 7M2 21v-3a6 6 0 0112 0v3zM16 15a5 5 0 016 5v1h-5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+ share:'<path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v12M7 8l5-5 5 5"/>',
+ invite:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0114 0v2M19 8v6M16 11h6"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>',
+ down:'<path d="M5 9l7 7 7-7"/>',
+ up:'<path d="M5 15l7-7 7 7"/>',
+ refresh:'<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>',
+ undo:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/>',
+ shuffle:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+ clear:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ pad:'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 00-4 3.6L2 15a3 3 0 005.3 2l1.2-1.5h7l1.2 1.5A3 3 0 0022 15l-.7-6.4A4 4 0 0017.3 5z"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5"/>',
+ pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+ alert:'<path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
+ group:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
+ heart:'<path d="M12 20.5l-7.6-7.4a4.8 4.8 0 016.8-6.8l.8.8.8-.8a4.8 4.8 0 016.8 6.8z"/>',
+ spark:'<path d="M10 3.5l1.7 5.1 5.1 1.7-5.1 1.7L10 17.1l-1.7-5.1-5.1-1.7 5.1-1.7zM18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+ code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+ layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>',
+ msg:'<path d="M4 5a1 1 0 011-1h14a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4z"/>'
+};
+I.server='<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>';
+const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>';
+const T=[['Vitality','VIT',48],['NAVI','NV',52],['MOUZ','MZ',0],['Spirit','SP',210],['FaZe','FZ',350],['The MongolZ','MGZ',20],['Falcons','FAL',150],['G2','G2',0],['FURIA','FUR',220],['Aurora','AUR',275],['PARIVISION','PRV',300],['Liquid','LIQ',195],['3DMAX','3DM',30],['HEROIC','HER',185],['Ninjas in Pyjamas','NIP',45],['FUT','FUT',260]];
+const H={};T.forEach(t=>H[t[0]]=t);
+const LGP={
+ dia:c=>'<path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="'+c+'"/><path d="M12 8.2l3.8 3.8-3.8 3.8-3.8-3.8z" fill="#fff"/>',
+ hex:c=>'<path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="'+c+'"/><circle cx="12" cy="12" r="3.3" fill="#fff"/>',
+ ring:c=>'<circle cx="12" cy="12" r="8" fill="none" stroke="'+c+'" stroke-width="3.6"/><circle cx="12" cy="12" r="3" fill="'+c+'"/>',
+ leaf:c=>'<path d="M3.5 20.5C3.5 10.5 10 3.5 20.5 3.5c0 10.5-7 17-17 17z" fill="'+c+'"/><path d="M6.5 17.5l9-9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+ oct:c=>'<path d="M8.4 2h7.2L22 8.4v7.2L15.6 22H8.4L2 15.6V8.4z" fill="'+c+'"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="2.2"/>',
+ star:c=>'<path d="M12 2.4l2.9 6.2 6.7.8-5 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-5-4.6 6.7-.8z" fill="'+c+'"/>',
+ bolt:c=>'<path d="M13.6 1.8L4.6 13.6h6.2L9.6 22.2l9.6-12.4h-6.4z" fill="'+c+'"/>',
+ chev:c=>'<path d="M3 4.5l9 6 9-6v5.6l-9 6-9-6z" fill="'+c+'"/><path d="M3 13.5l9 6 9-6v2.8l-9 6-9-6z" fill="'+c+'" opacity=".55"/>',
+ half:c=>'<circle cx="12" cy="12" r="8.6" fill="none" stroke="'+c+'" stroke-width="2.6"/><path d="M12 3.4a8.6 8.6 0 010 17.2z" fill="'+c+'"/>',
+ crown:c=>'<path d="M3 17l-.6-10.4 5.4 4.4L12 4l4.2 7 5.4-4.4L21 17z" fill="'+c+'"/><path d="M3 19h18v2.4H3z" fill="'+c+'"/>',
+ slash:c=>'<path d="M9.2 2.5h11.6L14.8 21.5H3.2z" fill="'+c+'"/>',
+ sq:c=>'<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="'+c+'"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="#fff"/>',
+ plus:c=>'<path d="M9 2.5h6V9h6.5v6H15v6.5H9V15H2.5V9H9z" fill="'+c+'"/>',
+ wave:c=>'<path d="M2 8.2c3.3-3 6.7 3 10 0s6.7-3 10 0v4.6c-3.3-3-6.7 3-10 0s-6.7-3-10 0z" fill="'+c+'"/><path d="M2 14.6c3.3-3 6.7 3 10 0s6.7-3 10 0v4.6c-3.3-3-6.7 3-10 0s-6.7-3-10 0z" fill="'+c+'" opacity=".55"/>',
+ ring2:c=>'<circle cx="12" cy="12" r="9" fill="none" stroke="'+c+'" stroke-width="2.2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="'+c+'" stroke-width="2.2"/>',
+ arc:c=>'<path d="M2.5 18a9.5 9.5 0 0119 0h-5a4.5 4.5 0 00-9 0z" fill="'+c+'"/>'
+};
+const LGX={Vitality:['dia','#0F766E'],NAVI:['hex','#6D28D9'],MOUZ:['ring','#1D4ED8'],Spirit:['leaf','#C2410C'],FaZe:['oct','#334155'],
+ 'The MongolZ':['star','#B45309'],Falcons:['bolt','#7C3AED'],G2:['chev','#0E7490'],FURIA:['half','#BE123C'],Aurora:['crown','#0369A1'],
+ PARIVISION:['slash','#DB2777'],Liquid:['sq','#4D7C0F'],'3DMAX':['plus','#EA580C'],HEROIC:['wave','#1E3A8A'],'Ninjas in Pyjamas':['ring2','#9333EA'],FUT:['arc','#047857']};
+const logo=(n,s=28)=>{const g=LGX[n];const bw=Math.max(1,Math.floor(s*.08));
+ const svg=g?'<svg viewBox="0 0 24 24" aria-hidden="true">'+LGP[g[0]](g[1])+'</svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.8V11c0 4.6-3.2 8.2-7.5 10-4.3-1.8-7.5-5.4-7.5-10V5.8z"/></svg>';
+ return '<span class="lg lgx'+(g?'':' em')+'" style="width:'+s+'px;height:'+s+'px;border-width:'+bw+'px">'+svg+'</span>';};
+const CL={c30:'3–0',adv:'Проход',c03:'0–3'};
+const CATS=['c30','adv','c03'];
+const P={c30:['Vitality','MOUZ'],adv:['Spirit','FaZe','The MongolZ','Falcons'],c03:['FUT']};
+const FULL={c30:['Vitality','MOUZ'],adv:['Spirit','FaZe','The MongolZ','Falcons','NAVI','G2'],c03:['FUT','Ninjas in Pyjamas']};
+const MARKS={Vitality:'ok',MOUZ:'ok',FUT:'ok',G2:'bad','Ninjas in Pyjamas':'bad',Spirit:'p',FaZe:'p','The MongolZ':'p',Falcons:'p',NAVI:'p'};
+const DP={c30:['Vitality','Spirit'],adv:['MOUZ','FaZe','NAVI','The MongolZ','Falcons','Aurora'],c03:['FUT','HEROIC']};
+const DM={Vitality:'ok',Spirit:'bad',MOUZ:'ok',FaZe:'ok',NAVI:'ok','The MongolZ':'ok',Falcons:'bad',Aurora:'ok',FUT:'ok',HEROIC:'bad'};
+const MEM={Vitality:'ok',MOUZ:'ok',Spirit:'ok',FaZe:'ok','The MongolZ':'bad',Falcons:'bad',NAVI:'ok',G2:'bad',FUT:'ok','Ninjas in Pyjamas':'bad'};
+const catOf=n=>CATS.find(k=>P[k].includes(n))||null;
+const NAV=[['target','Пики'],['chart','Рейтинг'],['cal','Матчи'],['arch','Архив'],['user','Профиль']];
+const ANAV=[['home','Обзор'],['cup','Турнир'],['db','Данные'],['users','Люди'],['gear','Система']];
+const nav=(on,set=NAV)=>'<div class="nav">'+set.map((x,i)=>'<span class="'+(i===on?'on':'')+'">'+ic(x[0])+x[1]+'</span>').join('')+'</div>';
+const stabs=(on=1)=>'<div class="stabs">'+['Stage 1','Stage 2','Stage 3','Плей-офф'].map((s,i)=>'<button class="'+(i===on?'on':'')+'">'+(i===0?'<i class="ok"></i>':'')+s+'</button>').join('')+'</div>';
+const ph=(v,o)=>'<div class="ph v'+v+'"><div class="scr">'+o.main+'</div>'+(o.dock||'')+(o.nav||'')+(o.ovl||'')+'</div>';
+const slot=n=>n?'<div class="slot">'+logo(n,22)+'<span>'+n+'</span><span class="x" aria-hidden="true">×</span></div>':'<div class="slot e">+ команда</div>';
+const fill=(arr,k)=>Array.from({length:k},(_,i)=>slot(arr[i]));
+const B=(label,kind='',icon='')=>'<div class="btn'+(kind?' '+kind:'')+'">'+(icon?ic(icon):'')+label+'</div>';
+const G=(btns,cols)=>'<div class="grp'+(cols?' g'+cols:'')+'">'+btns.join('')+'</div>';
+const KV=(k,val)=>'<div class="kv"><span>'+k+'</span><b>'+val+'</b></div>';
+const PL=a=>'<div class="pills">'+a.map(p=>'<span class="pill'+(p[1]?' '+p[1]:'')+'">'+p[0]+'</span>').join('')+'</div>';
+const LI=(lead,t,s,val,chev=true)=>'<div class="li">'+(lead||'')+'<div class="t">'+t+(s?'<small>'+s+'</small>':'')+'</div>'+((val||chev)?'<div class="v">'+(val||'')+(chev?ic('chev'):'')+'</div>':'')+'</div>';
+const SEC=(v,title,inner,cls='')=>v==='c'?(title?'<div class="sh">'+title+'</div>':'')+'<div class="panel'+(cls?' '+cls:'')+'">'+inner+'</div>':'<div class="panel'+(cls?' '+cls:'')+'">'+(title?'<h6>'+title+'</h6>':'')+inner+'</div>';
+const HEAD=(v,o)=>{const b=o.back?'<div class="back">'+ic('back')+o.back+'</div>':'';
+ if(v==='c')return b+'<div class="navtitle"'+(o.back?' style="padding-top:0"':'')+'>'+o.title+'</div>'+(o.sub?'<div class="navsub">'+o.sub+'</div>':'<div style="height:10px"></div>');
+ return b+'<div class="hrow"><div class="ptitle">'+o.title+'</div>'+(o.right||'')+'</div>'+(o.sub?'<div class="psub">'+o.sub+'</div>':'<div style="height:8px"></div>');};
+const BAN=(kind,icon,title,text)=>'<div class="banner '+kind+'">'+ic(icon)+'<div><b>'+title+'</b>'+(text?'<p>'+text+'</p>':'')+'</div></div>';
+const DOCK=(label,kind='')=>'<div class="dock"><div class="btn'+(kind?' '+kind:'')+'">'+label+'</div></div>';
+const FLD=(label,value,ph2,icon)=>'<label class="fld">'+label+'<div class="inp'+(value?'':' phd')+'">'+(icon?ic(icon):'')+(value||ph2)+'</div></label>';
+const TGL=(t,s,on=true)=>'<div class="tgl"><span>'+t+(s?'<br><span class="m" style="font-weight:500">'+s+'</span>':'')+'</span><span class="sw2'+(on?'':' off')+'"></span></div>';
+const SEG=(v,labels,on,inner)=>'<div class="'+(v==='c'?'stabs':'seg')+(inner?' in':'')+'" style="grid-template-columns:repeat('+labels.length+',minmax(0,1fr))">'+labels.map((l,i)=>'<button class="'+(i===on?'on':'')+'"'+(v==='c'?'':' style="min-height:44px"')+'>'+l+'</button>').join('')+'</div>';
+const MKD={ok:['check','верно'],bad:['x','мимо'],p:['clock','ожидает']};
+const mk=s=>'<svg viewBox="0 0 24 24" class="mk '+s+'" role="img" aria-label="'+MKD[s][1]+'">'+I[MKD[s][0]]+'</svg>';
+const FB=(picks,marks)=>CATS.map(k=>'<div class="fc k-'+k+'"><div class="fcl">'+CL[k]+' · '+picks[k].length+'</div><div class="fct">'+picks[k].map(n=>'<span class="chip'+(marks&&marks[n]?' '+marks[n]:'')+'">'+logo(n,20)+n+(marks&&marks[n]?mk(marks[n]):'')+'</span>').join('')+'</div></div>').join('');
+const appHdr=v=>{
+ if(v==='c')return '<div class="cbar"><span aria-label="Пригласить друзей">'+ic('invite')+'</span></div><div class="navtitle">Pick’em</div><div class="navsub">CS2 Major 2026 · HLTV 14:05</div>';
+ return '<div class="hdr"><div class="t"><div class="ev">CS2 Major 2026'+(v==='b'?' · HLTV 14:05':'')+'</div><div class="brand">Pick’em</div></div><div class="ib" aria-label="Пригласить друзей">'+ic('invite')+'</div><div class="ib" aria-label="Поделиться прогнозом">'+ic('share')+'</div></div>'+(v==='a'?'<div class="fresh"><span class="dotg"></span>HLTV · обновлено 14:05</div>':'');
+};
+const KP=a=>'<div class="kpis">'+a.map(x=>'<div class="kpi-t"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>';
+const ring=(pct,num,den,label,big,sub)=>'<div class="hero"><div class="ring" style="background:conic-gradient(var(--acc) 0 '+pct+'%,var(--ctl) '+pct+'% 100%)"><div><span class="big">'+num+'<small>/'+den+'</small></span></div></div><div><div class="m">'+label+'</div><div class="cd" style="font-size:26px">'+big+'</div><div class="m">'+sub+'</div></div></div>';
+const pad=x=>'<div style="padding:0 16px">'+x+'</div>';
+
+/* ---------- Пики ---------- */
+const S={};
+S.picks=v=>{
+ if(v==='a'){
+  const main=appHdr(v)+stabs()+PL([['Официально: ожидается'],['Приём открыт · 3 ч 12 мин','acc'],['Данные актуальны','ok']])+
+  '<div class="panel"><div class="row2"><h5>Мой прогноз</h5><span class="badge acc">Черновик</span></div><div class="row2" style="margin-top:4px"><span class="m">Выбрано 7 из 10 · до 2 дек, 18:00</span><span class="m" style="display:flex;align-items:center;gap:4px">'+ic('undo').replace('<svg','<svg style="width:16px;height:16px"')+'Отменить</span></div><div class="bar"><i style="width:70%"></i></div>'+
+  '<div class="cat"><b>3–0 · без поражений<small>2/2</small></b><div class="slots">'+fill(P.c30,2).join('')+'</div></div>'+
+  '<div class="cat"><b>Проход · 3–1 или 3–2<small>4/6</small></b><div class="slots">'+fill(P.adv,6).join('')+'</div></div>'+
+  '<div class="cat"><b>0–3 · без побед<small>1/2</small></b><div class="slots">'+fill(P.c03,2).join('')+'</div></div>'+
+  G([B('Случайно','s','shuffle'),B('Очистить','s','clear')],2)+'</div>'+
+  '<div class="seg"><button>3–0<small>2/2</small></button><button class="on">Проход<small>4/6</small></button><button>0–3<small>1/2</small></button></div>'+
+  '<p class="hint">Выберите ещё 2 команды, которые выйдут со счётом 3–1 или 3–2</p>'+
+  '<div class="tg">'+T.map(t=>{const c=catOf(t[0]);return '<div class="tile'+(c==='adv'?' on':c?' dim':'')+'">'+logo(t[0],40)+'<span class="n">'+t[0]+'</span>'+(c?'<span class="tag">'+CL[c]+'</span>':'')+'</div>';}).join('')+'</div>';
+  return ph(v,{main,dock:DOCK('Выбрано 7 из 10','dis'),nav:nav(0)});
+ }
+ if(v==='b'){
+  const lane=(k,name,need)=>{const arr=P[k];return '<div class="lane k-'+k+(k==='adv'?' on':'')+'"><div class="row2"><b>'+CL[k]+'</b><span class="m">'+name+' · '+arr.length+'/'+need+'</span></div><div class="slots">'+fill(arr,need).join('')+'</div></div>';};
+  const main=appHdr(v)+stabs()+ring(70,7,10,'Приём открыт · черновик','03:12:44','до первого матча, 2 дек 18:00')+
+  lane('c30','без поражений',2)+lane('adv','3–1 или 3–2',6)+lane('c03','без побед',2)+
+  pad(G([B('Случайно','s','shuffle'),B('Очистить','s','clear')],2))+'<p class="hint" style="margin-top:12px">Нажмите на команду, чтобы добавить её в «Проход»</p>'+
+  '<div class="tg2">'+T.map(t=>{const c=catOf(t[0]);return '<div class="t2'+(c?' on k-'+c:'')+'" data-c="'+(c?CL[c]:'')+'">'+logo(t[0],32)+'<span>'+t[0]+'</span></div>';}).join('')+'</div>';
+  return ph(v,{main,dock:DOCK('Выбрано 7 из 10','dis'),nav:nav(0)});
+ }
+ const main=appHdr(v)+stabs()+
+  '<div class="cells"><div class="cell"><div class="ic" style="background:#34C759">'+ic('check')+'</div><div class="t">Приём открыт<small>до 2 дек, 18:00 · официально ожидается</small></div><div class="v">3 ч 12 мин</div></div>'+
+  '<div class="cell"><div class="ic" style="background:#2481CC">'+ic('target')+'</div><div class="t">Черновик<small><span class="nw">3–0 2/2</span> · <span class="nw">Проход 4/6</span> · <span class="nw">0–3 1/2</span></small></div><div class="v">7 из 10</div></div>'+
+  '<div class="cell"><div class="t" style="color:var(--acc)">Случайно</div><div class="t" style="color:var(--bad);text-align:right">Очистить</div></div></div>'+
+  '<div class="sh">Команды стадии</div><div class="cells">'+T.map(t=>{const c=catOf(t[0]);return '<div class="cell">'+logo(t[0],30)+'<div class="t">'+t[0]+'</div><div class="tri"><b class="'+(c==='c30'?'on':'')+'">3–0</b><b class="'+(c==='adv'?'on':'')+'">Проход</b><b class="'+(c==='c03'?'on':'')+'">0–3</b></div></div>';}).join('')+'</div>'+
+  '<p class="foot" style="padding:6px 32px">Для зачёта нужно минимум 5 верных из 10. Нажмите категорию ещё раз, чтобы снять выбор.</p>';
+ return ph(v,{main,dock:DOCK('Выбрано 7 из 10','dis'),nav:nav(0)});
+};
+S.review=v=>{
+ const cat=(k,lbl)=>SEC(v,lbl+' · '+FULL[k].length,FULL[k].map(n=>LI(logo(n,32),n,'','<span class="badge k-'+k+'">'+CL[k]+'</span>',false)).join(''));
+ const main=HEAD(v,{back:'Редактор',title:'Проверка прогноза',sub:'Stage 2 · CS2 Major 2026 · черновик, 10 из 10'})+cat('c30','3–0 · без поражений')+cat('adv','Проход · 3–1 или 3–2')+cat('c03','0–3 · без побед')+
+  SEC(v,'','<p class="m">Менять можно до 2 дек, 18:00 (Asia/Qyzylorda). Сохранение в боте и отправка в Steam — разные шаги: с автосинхронизацией прогноз встанет в очередь Steam.</p>');
+ return ph(v,{main,dock:DOCK('Сохранить Pick’em'),nav:nav(0)});
+};
+S.live=v=>{
+ const ST=[['Vitality','3–0','adv'],['MOUZ','3–0','adv'],['Spirit','2–1','in'],['FaZe','2–1','in'],['The MongolZ','2–1','in'],['NAVI','2–1','in'],['Aurora','2–1','in'],['PARIVISION','2–1','in'],['Falcons','1–2','in'],['Ninjas in Pyjamas','1–2','in'],['FURIA','1–2','in'],['Liquid','1–2','in'],['3DMAX','1–2','in'],['HEROIC','1–2','in'],['FUT','0–3','out'],['G2','0–3','out']];
+ const SL={adv:'Прошла',in:'В игре',out:'Вылетела'};
+ const cf=n=>CATS.find(k=>FULL[k].includes(n));
+ const score=v==='b'?ring(60,3,10,'Мой счёт на стадии','ещё 2 до зачёта','3 верно · 2 мимо · 5 ждут'):
+  SEC(v,'','<div class="row2"><div><span class="m">Мой счёт на стадии</span><div class="score-k">3<small>/10</small></div></div><div class="pills" style="padding:0;justify-content:flex-end"><span class="pill ok">3 верно</span><span class="pill bad">2 мимо</span><span class="pill">5 ждут</span></div></div><div class="bar"><i style="width:60%"></i></div><p class="m">До зачёта: ещё 2 верных (нужно 5 из 10)</p>');
+ const rows=ST.map((r,i)=>{const c=cf(r[0]);return '<div class="li"><span class="rk">'+(i+1)+'</span>'+logo(r[0],28)+'<div class="t">'+r[0]+'<small>'+SL[r[2]]+'</small></div><div class="v"><span class="rec">'+r[1]+'</span>'+(c?'<span class="badge k-'+c+'">'+CL[c]+'</span>'+mk(MARKS[r[0]]):'')+'</div></div>';}).join('');
+ const main=appHdr(v)+stabs()+PL([['Официально: идёт · 24/33'],['Приём закрыт'],['Данные актуальны','ok'],['Steam: синхронизировано','ok']])+score+
+  SEC(v,'Мой прогноз',FB(FULL,MARKS)+G([B('Поделиться прогнозом','s','share')]))+SEC(v,'Таблица стадии · после 3 раундов',rows);
+ return ph(v,{main,nav:nav(0)});
+};
+const QF=[['Vitality','FaZe'],['MOUZ','The MongolZ'],['Spirit','NAVI'],['Falcons','Aurora']];
+const PR=(n,on,ph2)=>n?'<div class="pr'+(on?' on':'')+'">'+logo(n,28)+'<span>'+n+'</span><span class="ck">'+(on?ic('check'):'')+'</span></div>':'<div class="pr tbd"><span class="lg q" style="width:28px;height:28px;font-size:11px">?</span><span>'+ph2+'</span></div>';
+const PM=(title,rows)=>'<div class="pm"><div class="pmh">'+title+'</div>'+rows+'</div>';
+S.poEdit=v=>{
+ const qfp=['Vitality','MOUZ','Spirit',null];
+ let main=appHdr(v)+stabs(3)+PL([['Официально: ожидается · 12 дек'],['Приём открыт · 2 дня','acc'],['Данные актуальны','ok']]);
+ main+=v==='b'?ring(57,4,7,'Приём открыт · черновик','1 д 22:40','до первого четвертьфинала')+pad(G([B('Случайно','s','shuffle'),B('Очистить','s','clear')],2))+'<div style="height:12px"></div>':
+  SEC(v,'','<div class="row2"><h5>Мой прогноз</h5><span class="badge acc">Черновик</span></div><p class="m" style="margin-top:4px">Выбрано 4 из 7 · до 12 дек, 18:00</p><div class="bar"><i style="width:57%"></i></div>'+G([B('Случайно','s','shuffle'),B('Очистить','s','clear')],2));
+ main+='<div class="dh">Четвертьфиналы</div>'+QF.map((p,i)=>PM('Четвертьфинал '+(i+1),p.map(n=>PR(n,qfp[i]===n)).join(''))).join('');
+ main+='<div class="dh">Полуфиналы</div>'+PM('Полуфинал 1',PR('Vitality',true)+PR('MOUZ',false))+PM('Полуфинал 2',PR('Spirit',false)+PR(null,false,'Победитель ЧФ 4'));
+ main+='<div class="dh">Финал</div>'+PM('Гранд-финал',PR('Vitality',false)+PR(null,false,'Победитель ПФ 2'))+'<div class="champ">'+ic('cup')+'<p class="m">Выберите победителя финала</p></div>';
+ return ph(v,{main,dock:DOCK('Заполните сетку · 4/7','dis'),nav:nav(0)});
+};
+S.poRes=v=>{
+ const row=(n,win,pick)=>'<div class="pr '+(win?'win':'lost')+'">'+logo(n,28)+'<span>'+n+'</span>'+(win?'<svg viewBox="0 0 24 24" class="wm" aria-label="победитель">'+I.check+'</svg>':'')+'<span class="tagx">'+(pick?'<span class="mine">ваш пик'+mk(win?'ok':'bad')+'</span>':'')+'</span></div>';
+ const W=['Vitality','The MongolZ','Spirit','Falcons'],MY=['Vitality','MOUZ','Spirit','Falcons'];
+ let main=appHdr(v)+stabs(3)+PL([['Официально: завершена'],['Приём закрыт'],['Данные актуальны','ok']]);
+ main+=v==='b'?ring(57,4,7,'Мой счёт в плей-офф','2 зачёта из 3','ЧФ 3/4 · ПФ 1/2 · финал 0/1'):SEC(v,'','<div class="row2"><div><span class="m">Мой счёт в плей-офф</span><div class="score-k">4<small>/7</small></div></div><span class="pill ok">Зачётов: 2 из 3</span></div>');
+ main+='<div class="chal"><div class="ok">1/4 финала<b>3/4</b>'+mk('ok')+'</div><div class="ok">1/2 финала<b>1/2</b>'+mk('ok')+'</div><div class="bad">Чемпион<b>0/1</b>'+mk('bad')+'</div></div>';
+ main+='<div class="champ won">'+ic('cup')+'<b>Vitality</b><p class="m">Чемпион мажора · ваш прогноз: Falcons</p></div>';
+ main+='<div class="dh">Четвертьфиналы</div>'+QF.map((p,i)=>PM('Четвертьфинал '+(i+1),p.map(n=>row(n,W[i]===n,MY[i]===n)).join(''))).join('');
+ main+='<div class="dh">Полуфиналы</div>'+PM('Полуфинал 1',row('Vitality',true,true)+row('The MongolZ',false,false))+PM('Полуфинал 2',row('Spirit',true,false)+row('Falcons',false,true));
+ main+='<div class="dh">Финал</div>'+PM('Гранд-финал',row('Vitality',true,false)+row('Spirit',false,false)+'<div class="pr tbd">Ваш пик в финале: Falcons '+mk('bad')+'</div>');
+ return ph(v,{main,nav:nav(0)});
+};
+const R=[['Дмитрий','ДМ',14,'3/5'],['Максим К.','МК',12,'2/5',1],['Алексей','АЛ',11,'2/5'],['Катя','КА',9,'2/5'],['Артём','АР',7,'1/5'],['Саша','СА',4,'1/5'],['Олег','ОЛ',null,'—']];
+const rrows=(list,from=0)=>list.map((r,i)=>'<div class="rr'+(r[4]?' me':'')+'"><span class="pl">'+(r[2]==null?'—':i+1+from)+'</span><span class="av">'+r[1]+'</span><span class="nm">'+r[0]+(r[4]?'<span class="me-t">это вы</span>':'')+'<small>зачётов '+r[3]+'</small></span><span class="pt">'+(r[2]==null?'—':r[2])+'<small>'+(r[2]==null?'нет прогноза':'очков')+'</small></span></div>').join('');
+const SCARD=(who,picks,marks,foot,pill)=>'<div class="scard"><div class="row2"><div><div class="sct">Pick’em — '+who+'</div><div class="m">Stage 2 · CS2 Major 2026</div></div><span class="pill '+(pill[1]||'')+'">'+pill[0]+'</span></div>'+FB(picks,marks)+'<div class="scf">'+foot+'</div></div>';
+S.sharePrev=v=>{
+ const main=HEAD(v,{back:'Пики',title:'Поделиться прогнозом',sub:'Stage 2 · сохранённый прогноз'})+
+  SEC(v,'','<p class="m">Публикуется только сохранённый прогноз, не черновик. Получатели увидят ваше имя и команды, сообщение можно переслать.</p>')+
+  SEG(v,['Карточка','Текст'],0)+'<div style="height:4px"></div>'+SCARD('Максим К.',FULL,null,'Результаты пока недоступны · снимок 1 дек, 14:10',['Сохранён'])+
+  SEC(v,'','<p class="m">Первая подготовка карточки может загрузить фото в закрытый служебный канал. Отправленное фото можно переслать, отзыв ссылки его не удалит.</p>'+G([B('Подтвердить публикацию'),B('Копировать текст','s','copy'),B('Отмена','s')]));
+ return ph(v,{main,nav:nav(0)});
+};
+S.shared=v=>{
+ const main=HEAD(v,{title:'Общий прогноз',sub:'Ссылка от Дмитрия · только просмотр'})+
+  SCARD('Дмитрий',DP,DM,'<b>Угадано: 7/10 · зачёт получен</b><br>Снимок на 1 дек, 12:40 · Asia/Qyzylorda',['Зафиксирован'])+
+  SEC(v,'','<p class="m">Это снимок на момент публикации, он не меняется. Ссылка действует 30 дней.</p>'+G([B('Мой Pick’em')]));
+ return ph(v,{main,nav:nav(0)});
+};
+
+/* ---------- Рейтинг ---------- */
+/* ---------- Матчи ---------- */
+const FLT=(v,on)=>SEG(v,['Все','LIVE','Скоро','Итоги'],on);
+const mHead=(v,fresh,warn)=>v==='c'?'<div class="cbar"><span aria-label="Обновить">'+ic('refresh')+'</span></div><div class="navtitle">Матчи</div><div class="navsub">'+fresh+'</div>':'<div class="hdr"><div class="t"><div class="ev">CS2 Major 2026</div><div class="ptitle" style="padding:0">Матчи</div></div><div class="ib" aria-label="Обновить">'+ic('refresh')+'</div></div><div class="fresh"><span class="dotg'+(warn?' warn':'')+'"></span>'+fresh+'</div>';
+const MC=(m,kind)=>{
+ const w=kind==='res'?m[3]:0;
+ const tm=(n,side,r)=>'<div class="tm'+(r?' r':'')+(w&&w!==side?' lose':'')+(w===side?' w':'')+'">'+(r?'<span>'+n+'</span>'+logo(n,30):logo(n,30)+'<span>'+n+'</span>')+'</div>';
+ const top=kind==='live'?'<span class="live">LIVE</span> '+m[3]:kind==='up'?m[3]:kind==='pend'?'Последний известный статус: LIVE':m[4]||'Завершён';
+ return '<div class="mc"><div class="top"><span>'+top+'</span><span>'+(kind==='res'?'Победитель: '+(w===1?m[0]:m[1]):kind==='pend'?'уточняется':'')+'</span></div><div class="mid">'+tm(m[0],1)+'<div class="sc'+(kind==='up'||kind==='pend'?' t':'')+'">'+m[2]+'</div>'+tm(m[1],2,1)+'</div><div class="lnk">Матч на HLTV ↗</div></div>';
+};
+S.matches=v=>{
+ const main=mHead(v,'HLTV · обновлено 14:05 · время телефона, UTC+5')+stabs()+FLT(v,0)+'<div class="dh">Прямо сейчас</div>'+MC(['Vitality','MOUZ','1 : 0','Карта 2 · Bo3'],'live')+
+  '<div class="dh">Сегодня, 1 декабря</div>'+[['Spirit','FaZe','18:30','Bo3 · Stage 2'],['NAVI','G2','19:45','Bo3 · Stage 2'],['Aurora','Liquid','21:00','Bo3 · Stage 2']].map(m=>MC(m,'up')).join('')+
+  '<div class="dh">Завершённые</div>'+[['The MongolZ','FURIA','2 : 1',1],['PARIVISION','Falcons','0 : 2',2]].map(m=>MC(m,'res')).join('');
+ return ph(v,{main,nav:nav(2)});
+};
+S.mres=v=>{
+ const main=mHead(v,'HLTV · обновлено 14:05 · время телефона, UTC+5')+stabs()+FLT(v,3)+'<div class="dh">30 ноября</div>'+[['Vitality','FaZe','2 : 0',1,'Bo3'],['The MongolZ','NAVI','1 : 2',2,'Bo3'],['Spirit','Aurora','2 : 1',1,'Bo3']].map(m=>MC(m,'res')).join('')+
+  '<div class="dh">29 ноября</div>'+[['MOUZ','G2','13 : 7',1,'Bo1'],['HEROIC','3DMAX','11 : 13',2,'Bo1']].map(m=>MC(m,'res')).join('');
+ return ph(v,{main,nav:nav(2)});
+};
+/* ---------- Архив ---------- */
+/* ---------- Профиль ---------- */
+S.profile=v=>{
+ if(v==='c'){
+  const cell=(c,i,t,val)=>'<div class="cell"><div class="ic" style="background:'+c+'">'+ic(i)+'</div><div class="t">'+t+'</div><div class="v">'+(val||'')+ic('chev').replace('<svg','<svg style="width:16px;height:16px;color:#C4C4C7"')+'</div></div>';
+  const main='<div style="text-align:center;padding:22px 16px 14px"><div class="av" style="width:76px;height:76px;margin:0 auto 10px;font-size:26px;background:#2481CC;color:#fff">МК</div><div style="font-size:22px;font-weight:650">Максим К.</div><div class="m" style="font-size:15px">@maks_cs</div></div>'+
+  '<div class="sh">Steam</div><div class="cells">'+cell('#1B2838','pad','Steam привязан','14:02')+'<div class="cell"><div class="t" style="color:var(--acc)">Синхронизировать</div></div></div>'+
+  '<div class="sh">Сообщество</div><div class="cells">'+cell('#34C759','group','Мои беседы','2')+'</div>'+
+  
+  '<div class="sh">Помощь</div><div class="cells">'+cell('#8E8E93','book','Правила Pick’em','')+cell('#8E8E93','pulse','Диагностика','')+'</div><p class="foot" style="text-align:center;padding-top:10px">Версия 1.4.0 · сборка 6e3beade</p>';
+  return ph(v,{main,nav:nav(4)});
+ }
+ const main='<div class="ptitle" style="padding-top:16px">Профиль</div><div class="panel"><div class="prof"><div class="av">МК</div><div><h5>Максим К.</h5><p class="m">@maks_cs</p></div></div></div>'+
+  '<div class="panel"><div class="row2"><h5>Steam</h5><span class="pill ok">Привязан</span></div><p class="m" style="margin-top:4px">Pick’em в CS2 синхронизирован · проверено сегодня в 14:02</p>'+G([B('Синхронизировать','','refresh'),B('Управление Steam','s')])+'</div>'+
+  SEC(v,'Сообщество',LI(ic('group'),'Мои беседы','Рейтинги с друзьями','2'))+
+  
+  SEC(v,'Помощь',LI(ic('book'),'Правила Pick’em')+LI(ic('pulse'),'Диагностика','Отчёт без личных данных')+LI(ic('info'),'О боте','Фанатский проект, сделан с ИИ'))+'<p class="ver">Версия 1.4.0 · сборка 6e3beade</p>';
+ return ph(v,{main,nav:nav(4)});
+};
+S.steamLink=v=>{
+ const main=HEAD(v,{back:'Профиль',title:'Привязать Steam',sub:'Прогнозы из бота появятся в игре, а из игры — здесь'})+
+  SEC(v,'Как получить код','<ol class="steps"><li>Откройте страницу поддержки Steam и войдите в аккаунт.</li><li>Найдите «Управление прогнозами на CS2 Major 2026» и нажмите «Создать код».</li><li>Вставьте ссылку на профиль и код ниже.</li></ol>'+G([B('Открыть поддержку Steam','s','ext')]))+
+  SEC(v,'Данные для привязки',FLD('Профиль Steam','','https://steamcommunity.com/id/…')+FLD('Код','','XXXX-XXXXX-XXXX'))+
+  BAN('info','lock','Код даёт доступ только к прогнозам','Не к аккаунту и не к инвентарю. Valve закрывает прогнозы стадии с началом её первого матча.');
+ return ph(v,{main,dock:DOCK('Привязать Steam','dis'),nav:nav(4)});
+};
+S.steam=v=>{
+ const SR=(t,pill,sub,btns)=>'<div class="srow"><div class="row2"><b>'+t+'</b>'+pill+'</div>'+(sub?'<p class="m" style="margin-top:2px">'+sub+'</p>':'')+(btns||'')+'</div>';
+ const main=HEAD(v,{back:'Профиль',title:'Steam',sub:'Pick’em в CS2'})+
+  SEC(v,'','<div class="prof"><div class="av" style="background:#1B2838;color:#fff">'+ic('pad')+'</div><div><h5>maks_cs</h5><p class="m">SteamID 7656119…4821</p><p class="m">Код доступа …X7Q2</p></div></div>'+TGL('Автосинхронизация','Сохраняю прогноз в очередь, а на старте стадии забираю финальный из игры')+G([B('Синхронизировать','','refresh')]))+
+  SEC(v,'Стадии',SR('Stage 1','<span class="pill ok">Импортировано</span>','28 ноя, 18:02 · из игры',G([B('Взять из игры','s')]))+
+   SR('Stage 2','<span class="pill bad">Конфликт</span>','В игре другой прогноз · проверено 14:02',G([B('Взять из игры','s'),B('Отправить в игру','s')],2))+
+   SR('Stage 3','<span class="pill">Не проверено</span>','Прогноза ещё нет')+SR('Плей-офф','<span class="pill">Не проверено</span>',''))+
+  SEC(v,'',KV('Последняя проверка','сегодня, 14:02')+KV('Pick’em в игре','CS2 Major 2026')+G([B('Отвязать Steam','d')]));
+ return ph(v,{main,nav:nav(4)});
+};
+const HOWTO='<ol class="steps"><li>Откройте нужную групповую беседу в Telegram.</li><li>Введите в поле сообщения запрос ниже и выберите карточку «Pick’em для беседы». Верхнюю кнопку «Открыть» не нажимайте.</li><li>Нажмите «Подключить беседу» в отправленной карточке внутри беседы.</li><li>Проверьте название, отметьте согласие и подтвердите.</li></ol><div class="code">@pickem_major_bot group_connect</div>';
+S.about=v=>{
+ const hd=(icon,t)=>'<div class="ab-h"><span class="ab-i">'+ic(icon)+'</span><h5>'+t+'</h5></div>';
+ const made=(icon,t)=>'<div>'+ic(icon)+t+'</div>';
+ const main=HEAD(v,{back:'Профиль',title:'О боте'})+
+  SEC(v,'','<div class="ab-mark">'+ic('target')+'</div><h5>Pick’em</h5><p class="m">Прогнозы на мажоры CS2 в Telegram</p><p class="m">@pickem_major_bot · версия 1.4.0</p>'+
+   '<div class="ab-tags"><span class="pill acc">'+ic('heart')+'Фанатский проект</span><span class="pill acc">'+ic('spark')+'Сделан с ИИ</span></div>','ab-hero')+
+  SEC(v,'',hd('heart','Фанатский проект')+'<p class="ab-p">Pick’em сделали фанаты CS2 для тех, кто следит за мажорами и соревнуется в прогнозах с друзьями.</p>'+
+   '<p class="ab-p">Это неофициальный бот: он не связан с Valve, организаторами турниров, HLTV и командами.</p>'+
+   '<div class="ab-row">'+LI(ic('pad'),'Официальный Pick’em — в CS2','Бот может синхронизировать с ним ваши прогнозы через Steam','',false)+'</div>')+
+  SEC(v,'',hd('spark','Сделан с помощью ИИ')+'<p class="ab-p">Pick’em полностью создан с использованием искусственного интеллекта.</p>'+
+   '<div class="ab-grid">'+made('code','Код бота и Mini App')+made('layout','Дизайн экранов')+made('msg','Тексты и подсказки')+'</div>')+
+  SEC(v,'',hd('server','Бесплатный хостинг')+'<p class="ab-p">Бот работает на бесплатном хостинге, поэтому возможны перебои: он может отвечать с задержкой или быть временно недоступен.</p><p class="ab-p">Если бот не отвечает, попробуйте немного позже.</p>')+
+  SEC(v,'Откуда данные',KV('Матчи и результаты','HLTV')+KV('Синхронизация прогнозов','Steam'))+
+  '<p class="foot">Counter-Strike 2 и Steam — товарные знаки Valve Corporation. Названия и логотипы команд и турниров принадлежат их владельцам.</p>';
+ return ph(v,{main,nav:nav(4)});
+};
+/* ---------- Общие состояния ---------- */
+/* ---------- каталог ---------- */
+/* ---------- Пики друзей в рейтинге беседы ---------- */
+const REC2={Vitality:'3–0',MOUZ:'3–0',Spirit:'2–1',FaZe:'2–1','The MongolZ':'2–1',NAVI:'2–1',Aurora:'2–1',PARIVISION:'2–1',Falcons:'1–2','Ninjas in Pyjamas':'1–2',FURIA:'1–2',Liquid:'1–2','3DMAX':'1–2',HEROIC:'1–2',FUT:'0–3',G2:'0–3'};
+const st2=(cat,team)=>{const [w,l]=REC2[team].split('–').map(Number);
+ if(cat==='c30')return l>0?'bad':w===3?'ok':'p';
+ if(cat==='c03')return w>0?'bad':l===3?'ok':'p';
+ return (w===3&&l===0)||l===3?'bad':w===3?'ok':'p';};
+const FR=[
+ {n:'Дмитрий',a:'ДМ',t:'1 дек, 17:42',s1:[7,1],p:{c30:['Vitality','MOUZ'],adv:['Spirit','FaZe','NAVI','Aurora','Falcons','Liquid'],c03:['FUT','G2']},
+  po:{qf:['Vitality','The MongolZ','Spirit','Falcons'],sf:['Vitality','Spirit'],final:'Vitality'}},
+ {n:'Максим К.',a:'МК',me:1,t:'1 дек, 21:05',s1:[6,1],p:FULL,
+  po:{qf:['Vitality','MOUZ','Spirit','Falcons'],sf:['Vitality','Falcons'],final:'Falcons'}},
+ {n:'Алексей',a:'АЛ',t:'2 дек, 09:15',s1:[5,1],p:{c30:['Vitality','Spirit'],adv:['MOUZ','FaZe','The MongolZ','NAVI','PARIVISION','HEROIC'],c03:['FUT','G2']},
+  po:{qf:['FaZe','The MongolZ','NAVI','Falcons'],sf:['FaZe','NAVI'],final:'NAVI'}},
+ {n:'Катя',a:'КА',t:'1 дек, 23:30',s1:[4,0],p:{c30:['NAVI','Vitality'],adv:['Spirit','FaZe','The MongolZ','Aurora','FURIA','3DMAX'],c03:['G2','Liquid']},
+  po:{qf:['Vitality','MOUZ','NAVI','Aurora'],sf:['Vitality','Aurora'],final:'Vitality'}},
+ {n:'Артём',a:'АР',t:'2 дек, 12:01',s1:[3,0],p:{c30:['FaZe','Spirit'],adv:['Vitality','MOUZ','NAVI','The MongolZ','Aurora','PARIVISION'],c03:['FUT','HEROIC']},
+  po:{qf:['Vitality','The MongolZ','Spirit','Aurora'],sf:['The MongolZ','Spirit'],final:'Spirit'}},
+ {n:'Саша',a:'СА',t:'2 дек, 17:58',pend:1,s1:[5,1],p:{c30:['Falcons','Ninjas in Pyjamas'],adv:['G2','FUT','Spirit','FaZe','Liquid','FURIA'],c03:['Vitality','MOUZ']},
+  po:{qf:['FaZe','MOUZ','Spirit','Aurora'],sf:['FaZe','Spirit'],final:'FaZe'}},
+ {n:'Олег',a:'ОЛ',p:null,po:null}
+];
+const ME=FR.find(f=>f.me);
+const byName=(a,b)=>a.n.localeCompare(b.n,'ru')||(a.me?1:0)-(b.me?1:0);
+const EV2=f=>{if(!f.p)return null;let ok=0,bad=0,p=0;const m={};CATS.forEach(k=>f.p[k].forEach(t=>{const s=st2(k,t);m[t]=s;if(s==='ok')ok++;else if(s==='bad')bad++;else p++;}));return {ok,bad,p,m,total:10,passed:ok>=5,failed:ok+p<5};};
+const SAME=f=>CATS.reduce((a,k)=>a+f.p[k].filter(t=>ME.p[k].includes(t)).length,0);
+const ranked=(list,ev)=>{const rows=list.map(f=>({f,e:ev(f)}));
+ rows.sort((x,y)=>(x.e?0:1)-(y.e?0:1)||(y.e?y.e.ok:0)-(x.e?x.e.ok:0)||byName(x.f,y.f));
+ let prev=null,rank=null;rows.forEach((r,i)=>{if(r.e&&(i===0||r.e.ok!==prev))rank=i+1;r.rank=r.e?rank:null;prev=r.e?r.e.ok:null;});return rows;};
+const FTK=(team,s)=>'<span class="ftk'+(s?' '+s:'')+'" title="'+team+(s?' · '+MKD[s][1]:'')+'">'+logo(team,28)+(s==='ok'||s==='bad'?'<i><svg viewBox="0 0 24 24" aria-hidden="true">'+I[s==='ok'?'check':'x']+'</svg></i>':'')+'</span>';
+const FLN=(label,teams,marks)=>'<div class="fln"><span class="flb">'+label+'</span><span class="fts">'+teams.map(t=>FTK(t,marks?marks[t]:'')).join('')+'</span></div>';
+const SWL=(p,marks)=>FLN('3–0',p.c30,marks)+FLN('Проход',p.adv,marks)+FLN('0–3',p.c03,marks);
+const FPH=(rank,f,sub,right,chev=true)=>'<div class="fph'+(rank===''?' nr':'')+'">'+(rank===''?'':'<span class="pl">'+(rank==null?'—':rank)+'</span>')+'<span class="av">'+f.a+'</span><span class="nm">'+f.n+(f.me?'<span class="me-t">это вы</span>':'')+(sub?'<small>'+sub+'</small>':'')+'</span><span class="pt">'+right+'</span>'+(chev?ic('chev'):'<span></span>')+'</div>';
+const GT=on=>'<div class="stabs g5">'+['Турнир','Stage 1','Stage 2','Stage 3','Плей-офф'].map((s,i)=>'<button class="'+(i===on?'on':'')+'">'+(i===1?'<i class="ok"></i>':'')+s+'</button>').join('')+'</div>';
+const GHD=v=>HEAD(v,{back:'Рейтинг',title:'Сквад CS',sub:'Рейтинг беседы · 7 участников Pick’em',right:'<span class="ib" aria-label="Обновить">'+ic('refresh')+'</span>'});
+const GACT=SEC('a','',G([B('Покинуть рейтинг','s'),B('Отключить беседу','d')],2)+'<p class="m" style="margin-top:8px">Оба действия спросят подтверждение. Прогнозы не удаляются.</p>');
+const NOTE='<p class="m fnote">Только игроки, которые подключились к рейтингу. Видны сохранённые прогнозы, черновики остаются на телефоне игрока.</p>';
+
+S.fLive=v=>{
+ const rows=ranked(FR,EV2).map(r=>{const f=r.f,e=r.e;
+  if(!e)return '<div class="fpl">'+FPH(null,f,'Нет прогноза на Stage 2','',false)+'</div>';
+  const right=e.ok+'<small>/10</small><em class="'+(e.passed?'ok':e.failed?'bad':'')+'">'+(e.passed?'зачёт':e.failed?'без зачёта':'ждут '+e.p)+'</em>';
+  return '<div class="fpl'+(f.me?' me':'')+'">'+FPH(r.rank,f,f.me?'ваш прогноз':'совпадает '+SAME(f)+' из 10',right)+SWL(f.p,e.m)+'</div>';}).join('');
+ const main=GHD(v)+GT(2)+PL([['Идёт · после 3 раундов'],['Приём закрыт'],['Данные актуальны','ok']])+
+  SEC(v,'',rows+NOTE,'flist')+GACT;
+ return ph(v,{main,nav:nav(1)});
+};
+
+S.fCard=v=>{
+ const f=FR[0],e=EV2(f);
+ const all=[...new Set([...CATS.flatMap(k=>f.p[k]),...CATS.flatMap(k=>ME.p[k])])];
+ const catIn=(x,t)=>CATS.find(k=>x.p[k].includes(t));
+ const diff=all.filter(t=>catIn(f,t)!==catIn(ME,t)).sort((a,b)=>Object.keys(REC2).indexOf(a)-Object.keys(REC2).indexOf(b));
+ const val=(x,t)=>{const k=catIn(x,t);return k?'<span class="fdv">'+CL[k]+mk(st2(k,t))+'</span>':'<span class="fdv no">—</span>';};
+ const cmp='<div class="fdr fdh"><span>Команда</span><span>Дмитрий</span><span>Вы</span></div>'+diff.map(t=>'<div class="fdr"><span class="fdt">'+logo(t,24)+'<span>'+t+'</span></span>'+val(f,t)+val(ME,t)+'</div>').join('');
+ const main=HEAD(v,{back:'Сквад CS',title:'Дмитрий',sub:'Stage 2 · прогноз сохранён 1 дек, 17:42'})+
+  SEC(v,'','<div class="row2"><div><span class="m">Счёт на стадии</span><div class="score-k">'+e.ok+'<small>/10</small></div></div><div class="pills" style="padding:0;justify-content:flex-end"><span class="pill ok">'+e.ok+' верно</span><span class="pill">'+e.p+' ждут</span></div></div><div class="bar"><i style="width:'+Math.min(100,e.ok*20)+'%"></i></div><p class="m">До зачёта: ещё 1 верный (нужно 5 из 10)</p>')+
+  SEC(v,'Прогноз',FB(f.p,e.m))+
+  SEC(v,'Сравнение с вашим прогнозом','<p class="m" style="margin-bottom:8px">Совпадает '+SAME(f)+' из 10. Ниже только команды, где вы разошлись.</p>'+cmp);
+ return ph(v,{main,nav:nav(1)});
+};
+
+const QFW=['Vitality','The MongolZ','Spirit','Falcons'],QFL=['FaZe','MOUZ','NAVI','Aurora'];
+const stPO=(round,t)=>round==='qf'?(QFW.includes(t)?'ok':'bad'):(QFL.includes(t)?'bad':'p');
+const EVPO=f=>{if(!f.po)return null;const m=[];let ok=0,bad=0,p=0;
+ const add=(r,t)=>{const s=stPO(r,t);m.push(s);if(s==='ok')ok++;else if(s==='bad')bad++;else p++;return s;};
+ const q=f.po.qf.map(t=>add('qf',t)),s=f.po.sf.map(t=>add('sf',t)),fin=add('final',f.po.final);
+ return {ok,bad,p,q,s,fin,qfPass:q.filter(x=>x==='ok').length>=2};};
+/* ---------- Вкладка «Рейтинг»: общий рейтинг ---------- */
+I.eye='<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+I.eyeoff='<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 004.4-1M9.9 9.9a3 3 0 004.2 4.2"/>';
+// Первая десятка: имя (null — скрытый игрок), инициалы, очки, зачёты, Stage 1, Stage 2 верно / мимо / ждут
+const GLB=[
+ ['Аня Л.','АЛ',13,1,9,4,0,6],['Никита С.','НС',13,1,9,4,0,6],['Игорь Т.','ИТ',12,1,8,4,0,6],['Тимур Б.','ТБ',12,1,9,3,2,5],
+ ['Влад Н.','ВН',11,1,7,4,0,6],['Рома Д.','РД',11,1,8,3,1,6],[null,'',11,1,7,4,0,6],
+ ['Даша Е.','ДЕ',10,1,6,4,0,6],['Женя К.','ЖК',10,1,7,3,1,6],['Оля П.','ОП',10,1,6,4,0,6]];
+const rkRank=(rows,key)=>{let prev=null,rank=0;return rows.map((r,i)=>{const k=key(r);if(i===0||k!==prev)rank=i+1;prev=k;return [rank,r];});};
+const rkRow=(rank,name,ini,sub,right,rsub,me,chev=true)=>'<div class="rk-row'+(me?' me':'')+'"><span class="pl">'+rank+'</span>'+
+ (name?'<span class="av">'+ini+'</span>':'<span class="av hid" aria-hidden="true">'+ic('eyeoff')+'</span>')+
+ '<span class="nm">'+(name||'Скрытый игрок')+(me?'<span class="me-t">это вы</span>':'')+(sub?'<small>'+sub+'</small>':'')+'</span>'+
+ '<span class="pt">'+right+(rsub?'<small>'+rsub+'</small>':'')+'</span>'+(chev?ic('chev'):'<span></span>')+'</div>';
+const rkTour=r=>rkRow(r[0],r[1][0],r[1][1],'зачётов '+r[1][3]+' из 6',r[1][2],'очков');
+const RKFRESH='<div class="fresh"><span class="dotg"></span>Обновлено в 14:05 · Stage 2 после 3 раундов</div>';
+const rkGroups=(live)=>SEC('a','Рейтинги бесед',LI('<span class="av">СК</span>','Сквад CS',live?'2 место из 7 · 9 очков':'7 участников Pick’em','')+
+ LI('<span class="av">ФТ</span>','Фейсит тиммейты','Вы не участвуете','')+G([B('Подключить беседу','s','plus')])+LI(ic('group'),'Мои беседы','Подключение, участие и отключение'));
+
+S.rOverview=v=>{
+ const top=rkRank(GLB,r=>r[2]+'/'+r[3]).slice(0,3).map(rkTour).join('');
+ const main=HEAD(v,{title:'Рейтинг',sub:'CS2 Major 2026'})+RKFRESH+
+  SEC(v,'Общий рейтинг','<div class="rk-hero"><div><span class="m">Ваше место</span><div class="rk-big">214<small> из 1 284</small></div><p class="rk-line">9 очков · 1 зачёт из 6</p></div><span class="pill acc">выше 79 %</span></div>'+
+   '<div class="rk-sub">Лидеры</div>'+top+G([B('Весь рейтинг','s')]))+
+  rkGroups(true)+
+  SEC(v,'',LI(ic('eye'),'Имя в общем рейтинге','Сейчас вас видят как «Максим К.»',''));
+ return ph(v,{main,nav:nav(1)});
+};
+
+S.rGlobal=v=>{
+ const top=rkRank(GLB,r=>r[2]+'/'+r[3]).map(rkTour).join('');
+ const near=[['Лена В.','ЛВ'],['Максим К.','МК',1],['Марат Ш.','МШ']].map(r=>rkRow(214,r[0],r[1],'зачётов 1 из 6',9,'очков',r[2])).join('');
+ const main=HEAD(v,{back:'Рейтинг',title:'Общий рейтинг',sub:'CS2 Major 2026 · 1 284 игрока с прогнозом',right:'<span class="ib" aria-label="Обновить">'+ic('refresh')+'</span>'})+GT(0)+RKFRESH+
+  SEC(v,'',top+'<div class="rk-gap">ещё 203 игрока до вас</div>'+G([B('Показать ещё 20','s')])+'<div class="rk-sub">Вокруг вас</div>'+near+
+   '<p class="m rk-note">Место 214 делят 57 игроков: у всех 9 очков и 1 зачёт.</p>')+
+  SEC(v,'','<p class="m">Очки — все верные пики за турнир. При равных очках выше тот, у кого больше зачётов. Если совпадает и то и другое, место общее. Поздние прогнозы в рейтинг не идут.</p>');
+ return ph(v,{main,nav:nav(1)});
+};
+
+/* ---------- Вкладка «Архив» ---------- */
+// Прошлые мажоры: названия условные, результаты вымышлены.
+// st: [верно, из, зачётов] по Stage 1, Stage 2, Stage 3, плей-офф
+const ARM=[
+ {name:'Летний мажор 2026',dates:'3–21 июня 2026',champ:'Spirit',my:{passes:5,points:22,place:37,of:980,st:[[7,10,1],[6,10,1],[4,10,0],[5,7,3]],champOk:1}},
+ {name:'Зимний мажор 2025',dates:'29 ноября – 14 декабря 2025',champ:'FaZe',my:{passes:3,points:17,place:212,of:860,st:[[5,10,1],[4,10,0],[5,10,1],[3,7,1]],champOk:0}},
+ {name:'Летний мажор 2025',dates:'5–23 июня 2025',champ:'Vitality',my:null}
+];
+const arPl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;};
+const arCell=(l,x,c)=>'<span class="'+c+'">'+l+'<b>'+x+'</b></span>';
+const AR_L=['Stage 1','Stage 2','Stage 3','Плей-офф'];
+const arCells=st=>'<div class="fst">'+st.map((x,i)=>arCell(AR_L[i],x[0]+'/'+x[1],x[2]?'ok':'bad')).join('')+'</div>';
+const arBack=ARM[0].name;
+
+S.aList=v=>{
+ const card=m=>{
+  const head='<div class="ar-h"><div><b>'+m.name+'</b><span class="m">'+m.dates+'</span></div>'+ic('chev')+'</div>';
+  const champ='<div class="ar-ch">'+logo(m.champ,24)+'<span>Чемпион: <b>'+m.champ+'</b>'+(m.my?(m.my.champOk?' · вы угадали':' · вы не угадали'):'')+'</span>'+(m.my?mk(m.my.champOk?'ok':'bad'):'')+'</div>';
+  if(!m.my)return '<div class="panel ar-card">'+head+champ+'<p class="m ar-no">Вы не участвовали</p></div>';
+  const x=m.my;
+  return '<div class="panel ar-card">'+head+champ+
+   '<div class="ar-res"><div><div class="ar-big">'+x.passes+'<small> из 6</small></div><span class="m">'+arPl(x.passes,'зачёт','зачёта','зачётов')+' · '+x.points+' '+arPl(x.points,'очко','очка','очков')+'</span></div>'+
+   '<div class="ar-pl"><b>'+x.place+'</b><span class="m">место из '+x.of+'</span></div></div>'+arCells(x.st)+'</div>';
+ };
+ const main=HEAD(v,{title:'Архив',sub:'Прошлые мажоры и ваши итоги'})+
+  BAN('info','clock','CS2 Major 2026 идёт сейчас','Он попадёт в архив, когда бот перейдёт на следующий мажор. Прогнозы — во вкладке «Пики».')+
+  '<div class="dh">За всё время</div>'+KP([['Мажоров с прогнозом','2 из 3'],['Зачётов','8 из 12'],['Лучшее место','37'],['Чемпион угадан','1 раз']])+
+  '<div class="dh">Мажоры</div>'+ARM.map(card).join('');
+ return ph(v,{main,nav:nav(3)});
+};
+
+S.aMajor=v=>{
+ const m=ARM[0],x=m.my;
+ const stage=(i,t)=>{const s=x.st[i];return LI('',AR_L[i],t,i<3?(s[2]?'<span class="pill ok">зачёт</span>':'<span class="pill bad">без зачёта</span>'):'<span class="pill ok">'+s[2]+' из 3</span>');};
+ const main=HEAD(v,{back:'Архив',title:m.name,sub:m.dates+' · завершён'})+
+  SEC(v,'','<div class="row2 ar-top"><div><span class="m">Ваш итог</span><div class="score-k">'+x.passes+'<small>/6</small></div><span class="m">зачётов за мажор</span></div>'+
+   '<div class="ar-place"><span class="m">Место</span><b>'+x.place+'</b><span class="m">из '+x.of+' игроков</span></div></div>'+
+   '<p class="ar-line">'+x.points+' очка: все верные пики за турнир. Вы выше 96 % игроков.</p>')+
+  '<div class="champ won">'+ic('cup')+'<b>'+m.champ+'</b><p class="m">Чемпион мажора · ваш прогноз: '+m.champ+' '+mk('ok')+'</p></div>'+
+  SEC(v,'Стадии',stage(0,'7 из 10 верно')+stage(1,'6 из 10 верно')+stage(2,'4 из 10 верно')+stage(3,'5 из 7 верно · зачёты плей-офф'))+
+  SEC(v,'Беседы',LI('<span class="av">СК</span>','Сквад CS','1 место из 6','<span class="pill acc">'+ic('cup')+'победа</span>')+LI('<span class="av">ФТ</span>','Фейсит тиммейты','2 место из 4',''));
+ return ph(v,{main,nav:nav(3)});
+};
+
+const ARS2={c30:['Vitality','MOUZ'],adv:['Spirit','FaZe','Falcons','NAVI','G2','Aurora'],c03:['FUT','Liquid']};
+const ARS2M={Vitality:'ok',MOUZ:'bad',Spirit:'bad',FaZe:'ok',Falcons:'ok',NAVI:'ok',G2:'bad',Aurora:'ok',FUT:'ok',Liquid:'bad'};
+const ARS2T=[['Spirit','3–0'],['Vitality','3–0'],['MOUZ','3–1'],['FaZe','3–1'],['Falcons','3–1'],['NAVI','3–2'],['The MongolZ','3–2'],['Aurora','3–2'],
+ ['G2','2–3'],['PARIVISION','2–3'],['FURIA','2–3'],['Liquid','1–3'],['HEROIC','1–3'],['3DMAX','1–3'],['FUT','0–3'],['Ninjas in Pyjamas','0–3']];
+document.querySelectorAll('.w-dev[data-ph]').forEach(el=>{const f=S[el.dataset.ph];if(!f)return;el.innerHTML=f('a');if(el.firstElementChild)el.firstElementChild.inert=true;});
+document.querySelectorAll('[data-ic]').forEach(el=>{el.innerHTML=ic(el.dataset.ic);el.setAttribute('aria-hidden','true');});
+const fitRow=row=>{const n=row.querySelectorAll('.w-dev').length||1;const max=parseFloat(row.dataset.kmax||'.78');const gap=parseFloat(getComputedStyle(row).columnGap)||24;const w=row.clientWidth;const k=Math.max(.62,Math.min(max,(w-gap*(n-1))/(n*360)));row.style.setProperty('--k',k.toFixed(3));};
+const phoneRows=[...document.querySelectorAll('.w-row')];
+phoneRows.forEach(fitRow);
+const rowWatch=new ResizeObserver(list=>list.forEach(e=>fitRow(e.target)));
+phoneRows.forEach(r=>rowWatch.observe(r));
+
+/* motion: phones scroll through their screen on hover or tap */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const glide=(scr,to,ms)=>{cancelAnimationFrame(scr.wRaf||0);const from=scr.scrollTop;if(still||ms<=0||Math.abs(to-from)<2){scr.scrollTop=to;return;}const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/ms);scr.scrollTop=from+(to-from)*ease(p);if(p<1)scr.wRaf=requestAnimationFrame(step);};scr.wRaf=requestAnimationFrame(step);};
+document.querySelectorAll('.w-dev').forEach(dev=>{
+  const scr=dev.querySelector('.scr');if(!scr)return;
+  const room=()=>Math.max(0,scr.scrollHeight-scr.clientHeight);
+  const down=()=>{const m=room();if(m>4)glide(scr,m,Math.min(5200,Math.max(1400,m*6)));};
+  const up=()=>glide(scr,0,Math.min(1300,Math.max(500,scr.scrollTop*1.4)));
+  dev.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')down();});
+  dev.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')up();});
+  dev.addEventListener('click',()=>{if(scr.scrollTop>4)up();else down();});
+});
+
+/* motion: hero figures count up */
+if(!still)document.querySelectorAll('[data-count]').forEach(el=>{const n=+el.dataset.count;const t0=performance.now()+250;el.textContent='0';const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/900));el.textContent=String(Math.round(n*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+
+/* motion: blocks rise into view, the Swiss board plays round by round */
+if(!still&&'IntersectionObserver' in window){
+  const stagger=(list,stepS,cap)=>list.forEach((el,i)=>{el.classList.add('w-rv');el.style.setProperty('--d',Math.min(cap,i*stepS).toFixed(2)+'s');});
+  document.querySelectorAll('.w-band h2,.w-go h2').forEach(h=>h.classList.add('w-rv'));
+  document.querySelectorAll('.w-band .w-sub,.w-go p').forEach(el=>{el.classList.add('w-rv');el.style.setProperty('--d','.08s');});
+  document.querySelectorAll('.w-list').forEach(ul=>stagger([...ul.children],.06,.42));
+  stagger([...document.querySelectorAll('.w-ix')].map(x=>x),.06,.42);
+  document.querySelectorAll('.w-band .w-row').forEach(row=>stagger([...row.querySelectorAll('.w-shot')],.12,.36));
+  document.querySelectorAll('.w-leg,.w-trio,.w-qa').forEach(box=>stagger([...box.children],.07,.42));
+  document.querySelectorAll('.w-marks,.w-cards,.w-cmds,.w-swcap,.w-go .w-cta,.w-qrw').forEach(el=>el.classList.add('w-rv'));
+  const io=new IntersectionObserver(list=>list.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;(el.matches('.w-row')?[...el.querySelectorAll('.w-rv')]:[el]).forEach(x=>x.classList.add('w-on'));io.unobserve(el);}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.w-rv').forEach(el=>{if(!el.closest('.w-band .w-row'))io.observe(el);});
+  document.querySelectorAll('.w-band .w-row').forEach(row=>io.observe(row));
+  const board=document.querySelector('.w-swiss');const again=document.querySelector('.w-replay');
+  if(board){
+    const play=()=>{board.classList.remove('w-play');void board.offsetWidth;board.classList.add('w-play');};
+    const bo=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){play();bo.disconnect();}}),{threshold:.35});
+    bo.observe(board);
+    if(again){again.hidden=false;again.addEventListener('click',play);}
+  }
+  document.documentElement.classList.add('w-js');
+}
+}
+</script>
+</body>
+</html>
